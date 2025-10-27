@@ -1,0 +1,611 @@
+# MIMIC-IV multimodal model configuration
+
+# Default configuration
+Valinna_multimodal: &default
+  # Data configuration
+  remark: "默认模型"
+
+  data:
+    dataset: "MultimodalMIMIC4Dataset_new"
+    data_dir: "data/mimic4/processed_mimic4_data_hour"  # data directory
+    batch_size: 64                  # batch size
+    num_workers: 4                  # number of dataloader workers
+    # Data subsampling parameters
+    data_amount_percentage: 0.4  # fraction of data to use
+    data_feature_missing_percentage: 0.0  # no extra feature missingness
+    data_modality_missing_percentage: 0.0  # no extra modality missingness
+    simulation_seed: 42  # ensure reproducibility
+
+  # Model configuration
+  model:
+    architecture: "MultimodalBasicModel"  # model class name
+    hidden_dim: 128                 # hidden dimension
+    dropout: 0.2                    # dropout rate
+    use_mask: true                  # whether to use mask information
+    max_text_length: 256
+    
+    # Modality configuration
+    modality_config:
+      demographic:
+        type: "static"  
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # use only local files
+          model_path: "model/bert-base-uncased"            # local model path; if null, use model_name/cache
+
+  # Run configuration (merged train/eval/system)
+  run:
+    # Basic
+    mode: "train_test"                   # run mode: train, test, or train_test
+    num_epochs: 100           # number of training epochs
+    seed: 1                        # random seed
+    gradient_accumulation_steps: 2  # effective batch size = batch_size * gradient_accumulation_steps
+    device: "cuda"                  # training device; falls back to cpu if CUDA unavailable
+    save_dir: "./export"            # output directory
+    # experiment_name: "mimic4_default" # experiment name
+    log_level: "info"               # logging level
+    
+    # Tasks
+    tasks: ["mortality"] # also supports "longstay", "readmission"
+    
+    # Training
+    learning_rate: 1e-4             # learning rate
+    weight_decay: 1e-6              # weight decay
+    patience: 10                    # early stopping patience
+    clip_grad_norm: 1.0             # gradient clipping norm
+    optimizer: "adam"               # optimizer type
+    loss_weights:                   # loss weights per task
+      mortality: 1.0
+      longstay: 1.0
+      readmission: 1.0
+    scheduler: "cosine_annealing_warm_restarts"  # LR scheduler type
+      
+    # Evaluation
+    eval_every: 1                   # evaluate every N epochs
+    plot: true                      # plot ROC/PR curves
+    threshold: 0.5                  # binarization threshold
+    # optimize_threshold: true        # whether to optimize threshold
+    metric_for_best: "avg_auroc"    # metric to select best checkpoint
+
+    use_amp: true                   # mixed precision training
+    use_torch_compile: false        # enable torch.compile optimization
+    compile_mode: "default"         # torch.compile mode: default, reduce-overhead, max-autotune
+    compile_backend: "inductor"     # torch.compile backend: inductor, aot_eager, cudagraphs
+
+# ============== 单模态模型配置 ================================================================================================================
+
+# 人口统计学模型配置
+Valinna_demographic:
+  <<: *default  # 继承默认配置
+  model:
+    architecture: "DemographicModel"  # 模型类名
+    hidden_dim: 128                  # 隐藏层维度
+    dropout: 0.2                     # Dropout率
+    use_mask: true                   # 是否使用掩码信息
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+              # 本地模型路径，如果为null则使用model_name和缓存
+
+# 图表事件模型配置
+Valinna_chart:
+  <<: *default  # 继承默认配置
+  model:
+    architecture: "TemporalModel"    # 模型类名
+    hidden_dim: 128                  # 隐藏层维度
+    dropout: 0.2                     # Dropout率
+    use_mask: true                   # 是否使用掩码信息
+    modality_config:
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      
+
+# 实验室检测模型配置
+Valinna_lab:
+  <<: *default  # 继承默认配置
+  model:
+    architecture: "TemporalModel"    # 模型类名
+    hidden_dim: 128                  # 隐藏层维度
+    dropout: 0.2                     # Dropout率
+    use_mask: true                   # 是否使用掩码信息
+    modality_config:
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+     
+
+# 处置事件模型配置
+Valinna_procedure:
+  <<: *default  # 继承默认配置
+  model:
+    architecture: "TemporalModel"    # 模型类名
+    hidden_dim: 128                  # 隐藏层维度
+    dropout: 0.2                     # Dropout率
+    use_mask: true                   # 是否使用掩码信息
+    modality_config:
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+
+
+# 放射学报告模型配置
+Valinna_radiology:
+  <<: *default  # 继承默认配置
+  model:
+    architecture: "TextModel"        # 模型类名
+    hidden_dim: 128                  # 隐藏层维度
+    dropout: 0.2                     # Dropout率
+    use_mask: true                  # 是否使用掩码信息
+    max_text_length: 256
+    modality_config:
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # 是否只使用本地文件
+          model_path: "model/bert-base-uncased"            # 本地模型路径，如果为null则使用model_name和缓存
+
+# DeepSeek放射学报告模型配置
+DeepSeek_radiology:
+  <<: *default  # 继承默认配置
+  model:
+    architecture: "DeepSeekTextModel"   # 模型类名
+    hidden_dim: 128                     # 隐藏层维度
+    dropout: 0.2                        # Dropout率
+    use_mask: true                      # 是否使用掩码信息
+    max_text_length: 256
+    modality_config:
+      radiology:
+        type: "text"
+        params:
+          model_name: "DeepSeek-R1-Distill-Qwen-1.5B"
+          freeze_model: true
+          local_files_only: true        # 是否只使用本地文件
+          model_path: "model/DeepSeek-R1-Distill-Qwen-1.5B"  # 本地模型路径
+
+# 多模态序列融合模型配置
+Sequence_multimodal:
+  <<: *default  # 继承默认配置
+  remark: "无文本_无大模型_128dim"
+  model:
+    architecture: "MultimodalSequenceFusionModel"  # 模型类名
+    hidden_dim: 128                 # 隐藏层维度
+    dropout: 0.1                    # Dropout率
+    use_mask: true                  # 是否使用掩码信息
+    num_fusion_layers: 2
+    fusion_nhead: 4
+    max_text_length: 256
+    # 模态配置
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # 是否只使用本地文件
+          model_path: "model/bert-base-uncased"            # 本地模型路径，如果为null则使用model_name和缓存
+
+
+# 多模态序列融合模型配置
+M3Care:
+  <<: *default  # 继承默认配置
+  remark: "try_text_1token_lr1e4_decay1e6_sta0001_thres01_fusion1_drop01_kernel_num3_cos" 
+  model:
+    architecture: "M3CareModel"  # 模型类名
+    hidden_dim: 128                 # 隐藏层维度
+    dropout: 0.1                    # Dropout率
+    use_mask: true                  # 是否使用掩码信息
+    num_fusion_layers: 1
+    fusion_nhead: 8
+    max_text_length: 256
+
+    stability_loss_weight: 0.001  # 论文中的lambda参数
+
+
+    # 模态配置
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # 是否只使用本地文件
+          model_path: "model/bert-base-uncased"            # 本地模型路径，如果为null则使用model_name和缓存
+
+
+# Lee et al. (2023) Learning模型配置
+Lee23Learning:
+  <<: *default  # 继承默认配置
+  remark: "lr1e4_decay1e6_cos_attTemp01" 
+  model:
+    architecture: "Lee23LearningModel"  # 模型类名
+    hidden_dim: 128                     # 隐藏层维度 
+    dropout: 0.2                        # Dropout率
+    use_mask: true                      # 是否使用掩码信息
+    max_text_length: 256
+    transformer_layers: 2               # Transformer层数
+    transformer_heads: 8                # 注意力头数
+    fusion_startidx: 1                  # 从第几层开始进行多模态融合
+    resbottle: true                     # 是否使用残差bottleneck
+    attention_temperature: 0.1          # 模态感知注意力的温度参数
+    
+    # 模态配置
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # 是否只使用本地文件
+          model_path: "model/bert-base-uncased"               # 本地模型路径，如果为null则使用model_name和缓存
+
+  
+  # 运行配置
+
+# DrFuse model configuration
+DrFuse:
+  <<: *default  # 继承默认配置
+  remark: "lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01_d02_fm00_mm00"
+
+  data:
+    dataset: "MultimodalMIMIC4Dataset_new"
+    data_dir: "data/mimic4/processed_mimic4_data_hour"  # data directory
+    batch_size: 128                  # batch size
+    num_workers: 4                  # number of dataloader workers
+    # Data subsampling parameters
+    data_amount_percentage: 0.2  # fraction of data to use
+    data_feature_missing_percentage: 0.0  # no extra feature missingness
+    data_modality_missing_percentage: 0.0  # no extra modality missingness
+    simulation_seed: 42  # ensure reproducibility
+
+  model:
+    architecture: "DrFuseModel"     # model class name 
+    hidden_dim: 128                 # hidden dimension
+    dropout: 0.2                    # dropout rate
+    use_mask: true                  # whether to use mask information
+    max_text_length: 256
+    
+    # Loss weights - supports 5 independent modalities
+    lambda_disentangle_shared: 0.01  # shared representation alignment loss weight
+    
+    # Modality-specific disentanglement weights
+    lambda_disentangle:
+      demographic: 0.1
+      chart: 0.1
+      lab: 0.1
+      procedure: 0.1
+      radiology: 0.1
+    
+    # Prediction loss weights per head
+    lambda_pred:
+      shared: 1.0
+      demographic: 1.0
+      chart: 1.0
+      lab: 1.0
+      procedure: 1.0
+      radiology: 1.0
+    
+    # Attention ranking auxiliary loss weight
+    lambda_attn_aux: 0.01 
+    
+    # Modality configuration - 5 independent modalities
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          n_head: 8
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          n_head: 8
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          n_head: 8
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # use only local files
+          model_path: "model/bert-base-uncased"            # local model path; if null, use model_name/cache
+
+# MUSE模型配置 - 基于二分图的多模态学习
+MUSE:
+  <<: *default  # 继承默认配置
+  remark: "05_05_1_lr1e4_cos_tau01_edgedrop05"
+  model:
+    architecture: "MuseModel"       # 模型类名
+    hidden_dim: 128                 # 隐藏层维度
+    dropout: 0.2                    # Dropout率
+    use_mask: true                  # 是否使用掩码信息
+    max_text_length: 256
+    
+    # GNN相关参数
+    gnn_layers: 2                   # GNN层数
+    gnn_norm: "01"                  # GNN归一化设置（字符串，每位表示一层是否归一化）
+    
+    # 对比学习相关参数
+    tau: 0.07                       # 对比学习温度参数
+    edge_dropout_prob: 0.15         # 边dropout概率
+    
+    # 损失权重
+    lambda_unsup: 0.005             # 无监督对比损失权重
+    lambda_sup: 0.005                # 监督对比损失权重
+    lambda_cls: 1.0                # 分类损失权重
+    
+    # 模态配置 - 支持所有5个模态
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      radiology:
+        type: "text"
+        params:
+          model_name: "bert-base-uncased"
+          freeze_bert: true
+          local_files_only: true      # 是否只使用本地文件
+          model_path: "model/bert-base-uncased"            # 本地模型路径，如果为null则使用model_name和缓存
+
+Newmodel_lami_contrastive_simple_semantic_fix:
+  # remark: "有256文本最后一层_有文本语义补全_集成到qw大模型取16个补足信息_01contrastive_amp_使用source_types_使用pf_不移除对角线"
+  remark: "d128dim_y文本last0_moe822QKVFFN04_taskCLS_taskMOE" # _modalAware_0PF_ddp32_1e4_cos_drop01_moe0001_ac4
+
+   
+  data:
+    dataset: "MultimodalMIMIC4Dataset_new"
+    data_dir: "data/mimic4/processed_mimic4_data_hour"
+    batch_size: 32 # 24   64                 # per-GPU batch size under DDP
+    num_workers: 4                   # number of dataloader workers
+    # pin_memory: true                 # enable pinned memory
+    # persistent_workers: true         # keep worker processes alive
+    # prefetch_factor: 2               # prefetch factor
+    # Data subsampling parameters
+    data_amount_percentage: 1.0  # fraction of data to use
+    data_feature_missing_percentage: 0.0  # no extra feature missingness
+    data_modality_missing_percentage: 0.0  # no extra modality missingness
+    simulation_seed: 42  # ensure reproducibility
+  
+  # Model configuration
+  model:
+    architecture: "Newmodel_lami_contrastive_simple_semantic_fix"         
+    routing_strategy: "independent" # routing strategy: independent, sequence_average, modality_based
+    task_prompt_length: 16
+    hidden_dim: 128                  # hidden dimension
+    dropout: 0.1                     # dropout rate
+    use_mask: true
+    max_text_length: 256
+
+
+    llm_type: "medgemma"
+    llm_model_path: "model/medgemma-4b-pt"
+    llm_hidden_dim: 2560 #1536
+    
+    # Mixture-of-Experts (MoE) configuration
+    use_moe: true                      # enable MoE
+    num_fusion_layers: 4               # total fusion transformer layers
+    moe_start_layer: 0                 # start using MoE from this layer (0-indexed)
+    moe_num_shared_experts: 2          # number of shared experts
+    moe_num_specific_experts: 8        # number of modality-specific experts  
+    moe_top_k: 2                       # top-k experts per routing
+    moe_load_balance_alpha:  0.001      
+    moe_components: [ 'v', 'ffn']            # which components use MoE: any subset of 'q', 'k', 'v', 'ffn'
+                                       # e.g., ['ffn'] to use MoE only in FFN
+                                       # ['q', 'k', 'v'] to use MoE in attention projections
+                                       # ['q', 'k', 'v', 'ffn'] to use MoE in all components
+    
+    # Missing modality fill configuration
+    use_missing_modality_fill: false    # enable semantic fill for missing modalities
+    missing_fill_method: "llm_semantic" # options: "zero", "mean", "llm_semantic"
+    # "llm_semantic" generates semantic placeholders via LLMs using prompts like "missing XXX"
+ 
+    # # # MoE-LoRA configuration
+    num_experts: 8
+    lora_rank: 16
+    lora_alpha: 32
+    num_layers_to_adapt: 4
+    
+    # Modality configuration
+    modality_config:
+      demographic:
+        type: "static"
+        input_dim: 70
+        params:
+          layers: 1
+      chart:
+        type: "temporal"
+        input_dim: 21
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      lab:
+        type: "temporal"
+        input_dim: 22
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      procedure:
+        type: "temporal"
+        input_dim: 10
+        params:
+          num_layers: 2
+          encoder_type: "transformer"
+      radiology:
+        type: "text"
+        params: {}  # handled by the chosen LLM stack; no extra params
+  # Run configuration overrides
+  run:
+    # Basic
+    mode: "train_test"                   # run mode: train, test, train_test
+    num_epochs: 100           # number of training epochs
+    gradient_accumulation_steps: 4  # effective batch size = batch_size * gradient_accumulation_steps
+    seed: 42                        # random seed
+    device: "cuda"                  # training device; falls back to cpu if CUDA unavailable
+    save_dir: "./export"            # output directory
+    # experiment_name: "mimic4_default" # experiment name
+    log_level: "info"               # logging level
+    
+    # Tasks
+    tasks: ["mortality"] # also supports "longstay", "readmission"
+    
+    # Training
+    learning_rate: 1e-4 # 1e-4             # learning rate
+    weight_decay: 1e-6              # weight decay
+    patience: 10                    # early stopping patience
+    clip_grad_norm: 1.0             # gradient clipping norm
+    optimizer: "adam"               # optimizer type
+    loss_weights:                   # loss weights per task
+      mortality: 1.0
+      longstay: 1.0
+      readmission: 1.0
+    scheduler: "cosine_annealing_warm_restarts"  # LR scheduler type (reduce_on_plateau, cosine_annealing_warm_restarts, one_cycle_lr)
+      
+    # Evaluation
+    eval_every: 1                   # evaluate every N epochs
+    plot: true                      # plot ROC and PR curves
+    threshold: 0.5                  # binarization threshold
+    # optimize_threshold: true        # whether to optimize threshold
+    metric_for_best: "avg_auroc"    # metric to select best checkpoint
+
+    use_amp: true                   # mixed precision training
+    use_torch_compile: false        # enable torch.compile optimization
+    compile_mode: "default"         # torch.compile mode: default, reduce-overhead, max-autotune
+    compile_backend: "inductor"     # torch.compile backend: inductor, aot_eager, cudagraphs

@@ -1,0 +1,1514 @@
+2025-08-28 10:59:22,783 DrFuse模型配置信息:
+2025-08-28 10:59:22,785 config_name: DrFuse
+data:
+  batch_size: 128
+  data_dir: data/mimic4/processed_mimic4_data_hour
+  dataset: MultimodalMIMIC4Dataset
+  num_workers: 4
+model:
+  architecture: DrFuseModel
+  dropout: 0.2
+  hidden_dim: 128
+  lambda_attn_aux: 0.01
+  lambda_disentangle:
+    chart: 0.1
+    demographic: 0.1
+    lab: 0.1
+    procedure: 0.1
+    radiology: 0.1
+  lambda_disentangle_shared: 0.01
+  lambda_pred:
+    chart: 1.0
+    demographic: 1.0
+    lab: 1.0
+    procedure: 1.0
+    radiology: 1.0
+    shared: 1.0
+  max_text_length: 256
+  modality_config:
+    chart:
+      input_dim: 21
+      params:
+        n_head: 8
+        num_layers: 2
+      type: temporal
+    demographic:
+      input_dim: 70
+      params:
+        layers: 1
+      type: static
+    lab:
+      input_dim: 22
+      params:
+        n_head: 8
+        num_layers: 2
+      type: temporal
+    procedure:
+      input_dim: 10
+      params:
+        n_head: 8
+        num_layers: 2
+      type: temporal
+    radiology:
+      params:
+        freeze_bert: true
+        local_files_only: true
+        model_name: bert-base-uncased
+        model_path: model/bert-base-uncased
+      type: text
+  use_mask: true
+remark: lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01
+run:
+  clip_grad_norm: 1.0
+  compile_backend: inductor
+  compile_mode: default
+  device: cuda
+  eval_every: 1
+  gradient_accumulation_steps: 2
+  learning_rate: 1e-4
+  log_level: info
+  loss_weights:
+    longstay: 1.0
+    mortality: 1.0
+    readmission: 1.0
+  metric_for_best: avg_auroc
+  mode: train_test
+  num_epochs: 100
+  optimizer: adam
+  patience: 10
+  plot: true
+  save_dir: ./export
+  scheduler: cosine_annealing_warm_restarts
+  seed: 42
+  tasks:
+  - longstay
+  threshold: 0.5
+  use_amp: true
+  use_torch_compile: false
+  weight_decay: 1e-6
+
+2025-08-28 10:59:22,864 检测到 1 个可用GPU
+2025-08-28 10:59:22,865 使用单GPU训练: GPU 0
+2025-08-28 10:59:22,865 使用设备: cuda
+2025-08-28 10:59:22,865 加载数据集...
+2025-08-28 10:59:22,865 使用数据集类: MultimodalMIMIC4Dataset
+2025-08-28 10:59:25,049 
+--------------------------------------------------
+2025-08-28 10:59:25,049 数据集 'train' 时序长度统计:
+2025-08-28 10:59:25,051 Chart Events - 最大长度: 49, 平均长度: 33.54
+2025-08-28 10:59:25,052 Lab Events - 最大长度: 37, 平均长度: 5.19
+2025-08-28 10:59:25,053 Procedure Events - 最大长度: 11, 平均长度: 1.30
+2025-08-28 10:59:25,055 Radiology Reports - 最大长度: 20, 平均长度: 2.68
+2025-08-28 10:59:25,055 --------------------------------------------------
+
+2025-08-28 10:59:40,881 
+--------------------------------------------------
+2025-08-28 10:59:40,881 数据集 'val' 时序长度统计:
+2025-08-28 10:59:40,881 Chart Events - 最大长度: 49, 平均长度: 33.41
+2025-08-28 10:59:40,882 Lab Events - 最大长度: 26, 平均长度: 5.20
+2025-08-28 10:59:40,882 Procedure Events - 最大长度: 7, 平均长度: 1.30
+2025-08-28 10:59:40,882 Radiology Reports - 最大长度: 15, 平均长度: 2.69
+2025-08-28 10:59:40,882 --------------------------------------------------
+
+2025-08-28 10:59:45,534 
+--------------------------------------------------
+2025-08-28 10:59:45,534 数据集 'test' 时序长度统计:
+2025-08-28 10:59:45,534 Chart Events - 最大长度: 49, 平均长度: 33.54
+2025-08-28 10:59:45,535 Lab Events - 最大长度: 30, 平均长度: 5.23
+2025-08-28 10:59:45,535 Procedure Events - 最大长度: 16, 平均长度: 1.30
+2025-08-28 10:59:45,535 Radiology Reports - 最大长度: 16, 平均长度: 2.68
+2025-08-28 10:59:45,535 --------------------------------------------------
+
+2025-08-28 10:59:48,147 训练集大小: 38062
+2025-08-28 10:59:48,147 验证集大小: 8047
+2025-08-28 10:59:48,147 测试集大小: 8154
+2025-08-28 10:59:48,148 特征维度:
+2025-08-28 10:59:48,148   - demographic: 70
+2025-08-28 10:59:48,148   - chart: 21
+2025-08-28 10:59:48,148   - lab: 22
+2025-08-28 10:59:48,148   - procedure: 10
+2025-08-28 10:59:48,148 创建DrFuse模型...
+2025-08-28 10:59:48,148 使用模型架构: DrFuseModel
+2025-08-28 10:59:48,234 使用本地模型: model/bert-base-uncased
+2025-08-28 10:59:48,646 模型参数总量: 119,047,303
+2025-08-28 10:59:48,647 模型可训练参数数量: 9,565,063
+2025-08-28 10:59:48,648 开始训练DrFuse模型...
+2025-08-28 10:59:55,131 Epoch [1/100], Batch [10/298], Loss: 211.0345
+2025-08-28 11:00:01,698 Epoch [1/100], Batch [20/298], Loss: 215.6682
+2025-08-28 11:00:09,595 Epoch [1/100], Batch [30/298], Loss: 244.2030
+2025-08-28 11:00:17,729 Epoch [1/100], Batch [40/298], Loss: 233.4091
+2025-08-28 11:00:25,851 Epoch [1/100], Batch [50/298], Loss: 234.7973
+2025-08-28 11:00:34,108 Epoch [1/100], Batch [60/298], Loss: 217.1025
+2025-08-28 11:00:42,237 Epoch [1/100], Batch [70/298], Loss: 225.2545
+2025-08-28 11:00:50,324 Epoch [1/100], Batch [80/298], Loss: 288.8350
+2025-08-28 11:00:58,310 Epoch [1/100], Batch [90/298], Loss: 224.3685
+2025-08-28 11:01:06,518 Epoch [1/100], Batch [100/298], Loss: 284.3824
+2025-08-28 11:01:14,569 Epoch [1/100], Batch [110/298], Loss: 243.0526
+2025-08-28 11:01:22,759 Epoch [1/100], Batch [120/298], Loss: 231.6348
+2025-08-28 11:01:30,814 Epoch [1/100], Batch [130/298], Loss: 223.6554
+2025-08-28 11:01:39,057 Epoch [1/100], Batch [140/298], Loss: 285.2291
+2025-08-28 11:01:47,035 Epoch [1/100], Batch [150/298], Loss: 229.0432
+2025-08-28 11:01:55,215 Epoch [1/100], Batch [160/298], Loss: 248.0347
+2025-08-28 11:02:03,193 Epoch [1/100], Batch [170/298], Loss: 291.0672
+2025-08-28 11:02:11,506 Epoch [1/100], Batch [180/298], Loss: 259.1166
+2025-08-28 11:02:19,617 Epoch [1/100], Batch [190/298], Loss: 283.0616
+2025-08-28 11:02:27,954 Epoch [1/100], Batch [200/298], Loss: 267.4696
+2025-08-28 11:02:36,130 Epoch [1/100], Batch [210/298], Loss: 282.3968
+2025-08-28 11:02:44,292 Epoch [1/100], Batch [220/298], Loss: 250.8624
+2025-08-28 11:02:52,297 Epoch [1/100], Batch [230/298], Loss: 222.0933
+2025-08-28 11:03:00,587 Epoch [1/100], Batch [240/298], Loss: 228.1217
+2025-08-28 11:03:08,660 Epoch [1/100], Batch [250/298], Loss: 232.7315
+2025-08-28 11:03:16,853 Epoch [1/100], Batch [260/298], Loss: 264.3014
+2025-08-28 11:03:24,882 Epoch [1/100], Batch [270/298], Loss: 233.0381
+2025-08-28 11:03:33,121 Epoch [1/100], Batch [280/298], Loss: 264.5722
+2025-08-28 11:03:41,264 Epoch [1/100], Batch [290/298], Loss: 221.4273
+2025-08-28 11:03:47,323 Epoch [1/100] 完成, 用时: 238.67s
+2025-08-28 11:03:47,323 训练损失: 250.4253
+2025-08-28 11:03:47,323 任务 'longstay' 损失: 0.5959
+2025-08-28 11:03:47,323 开始验证...
+2025-08-28 11:03:47,323 开始评估MIMIC-IV任务...
+2025-08-28 11:04:35,039 
+平均性能指标:
+2025-08-28 11:04:35,039 avg_auroc = 0.7835
+2025-08-28 11:04:35,040 avg_auprc = 0.7809
+2025-08-28 11:04:35,040 avg_minpse = 0.7082
+2025-08-28 11:04:35,041 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:04:35,041 
+长期住院 (longstay):
+2025-08-28 11:04:35,041   AUROC: 0.7835
+2025-08-28 11:04:35,041   AUPRC: 0.7809
+2025-08-28 11:04:35,041   F1分数: 0.6638
+2025-08-28 11:04:35,041   准确率: 0.4968
+2025-08-28 11:04:35,041   精确率 (类别1): 0.4968
+2025-08-28 11:04:35,041   召回率 (类别1): 1.0000
+2025-08-28 11:04:35,041 =============================================================
+2025-08-28 11:04:35,041 验证指标: avg_auroc: 0.7835, avg_auprc: 0.7809, longstay_auroc: 0.7835, longstay_auprc: 0.7809
+2025-08-28 11:04:35,688 指标 'avg_auroc' 从 -inf 提升到 0.7835, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:04:36,238 指标 'avg_auprc' 从 -inf 提升到 0.7809, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:04:36,788 指标 'longstay_auroc' 从 -inf 提升到 0.7835, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:04:37,330 指标 'longstay_auprc' 从 -inf 提升到 0.7809, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:04:44,708 Epoch [2/100], Batch [10/298], Loss: 262.3859
+2025-08-28 11:04:52,249 Epoch [2/100], Batch [20/298], Loss: 275.8699
+2025-08-28 11:04:59,965 Epoch [2/100], Batch [30/298], Loss: 221.0021
+2025-08-28 11:05:07,650 Epoch [2/100], Batch [40/298], Loss: 214.6205
+2025-08-28 11:05:15,399 Epoch [2/100], Batch [50/298], Loss: 290.0442
+2025-08-28 11:05:23,411 Epoch [2/100], Batch [60/298], Loss: 284.2010
+2025-08-28 11:05:31,170 Epoch [2/100], Batch [70/298], Loss: 248.2630
+2025-08-28 11:05:39,070 Epoch [2/100], Batch [80/298], Loss: 236.6680
+2025-08-28 11:05:46,874 Epoch [2/100], Batch [90/298], Loss: 230.9206
+2025-08-28 11:05:54,633 Epoch [2/100], Batch [100/298], Loss: 260.4240
+2025-08-28 11:06:02,301 Epoch [2/100], Batch [110/298], Loss: 272.6275
+2025-08-28 11:06:10,064 Epoch [2/100], Batch [120/298], Loss: 256.9060
+2025-08-28 11:06:17,821 Epoch [2/100], Batch [130/298], Loss: 262.9142
+2025-08-28 11:06:25,670 Epoch [2/100], Batch [140/298], Loss: 212.3293
+2025-08-28 11:06:33,537 Epoch [2/100], Batch [150/298], Loss: 251.9297
+2025-08-28 11:06:41,278 Epoch [2/100], Batch [160/298], Loss: 270.1558
+2025-08-28 11:06:49,108 Epoch [2/100], Batch [170/298], Loss: 253.4368
+2025-08-28 11:06:56,876 Epoch [2/100], Batch [180/298], Loss: 235.0865
+2025-08-28 11:07:04,668 Epoch [2/100], Batch [190/298], Loss: 268.8782
+2025-08-28 11:07:12,459 Epoch [2/100], Batch [200/298], Loss: 253.5400
+2025-08-28 11:07:20,083 Epoch [2/100], Batch [210/298], Loss: 218.6277
+2025-08-28 11:07:27,975 Epoch [2/100], Batch [220/298], Loss: 258.6732
+2025-08-28 11:07:35,815 Epoch [2/100], Batch [230/298], Loss: 226.0354
+2025-08-28 11:07:43,661 Epoch [2/100], Batch [240/298], Loss: 239.0746
+2025-08-28 11:07:51,478 Epoch [2/100], Batch [250/298], Loss: 213.7843
+2025-08-28 11:07:59,305 Epoch [2/100], Batch [260/298], Loss: 251.4451
+2025-08-28 11:08:07,016 Epoch [2/100], Batch [270/298], Loss: 229.5311
+2025-08-28 11:08:14,807 Epoch [2/100], Batch [280/298], Loss: 241.9280
+2025-08-28 11:08:22,770 Epoch [2/100], Batch [290/298], Loss: 252.5813
+2025-08-28 11:08:28,729 Epoch [2/100] 完成, 用时: 231.40s
+2025-08-28 11:08:28,730 训练损失: 250.5174
+2025-08-28 11:08:28,730 任务 'longstay' 损失: 0.5650
+2025-08-28 11:08:28,730 开始验证...
+2025-08-28 11:08:28,730 开始评估MIMIC-IV任务...
+2025-08-28 11:09:14,660 
+平均性能指标:
+2025-08-28 11:09:14,660 avg_auroc = 0.7939
+2025-08-28 11:09:14,660 avg_auprc = 0.7888
+2025-08-28 11:09:14,661 avg_minpse = 0.7137
+2025-08-28 11:09:14,661 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:09:14,662 
+长期住院 (longstay):
+2025-08-28 11:09:14,662   AUROC: 0.7939
+2025-08-28 11:09:14,662   AUPRC: 0.7888
+2025-08-28 11:09:14,662   F1分数: 0.6638
+2025-08-28 11:09:14,662   准确率: 0.4968
+2025-08-28 11:09:14,662   精确率 (类别1): 0.4968
+2025-08-28 11:09:14,662   召回率 (类别1): 1.0000
+2025-08-28 11:09:14,662 =============================================================
+2025-08-28 11:09:14,662 验证指标: avg_auroc: 0.7939, avg_auprc: 0.7888, longstay_auroc: 0.7939, longstay_auprc: 0.7888
+2025-08-28 11:09:17,639 指标 'avg_auroc' 从 0.7835 提升到 0.7939, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:09:20,636 指标 'avg_auprc' 从 0.7809 提升到 0.7888, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:09:26,483 指标 'longstay_auroc' 从 0.7835 提升到 0.7939, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:09:32,413 指标 'longstay_auprc' 从 0.7809 提升到 0.7888, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:09:38,766 Epoch [3/100], Batch [10/298], Loss: 245.6149
+2025-08-28 11:09:46,455 Epoch [3/100], Batch [20/298], Loss: 240.5490
+2025-08-28 11:09:54,612 Epoch [3/100], Batch [30/298], Loss: 246.8795
+2025-08-28 11:10:02,751 Epoch [3/100], Batch [40/298], Loss: 259.9440
+2025-08-28 11:10:10,895 Epoch [3/100], Batch [50/298], Loss: 253.7200
+2025-08-28 11:10:18,943 Epoch [3/100], Batch [60/298], Loss: 241.9884
+2025-08-28 11:10:26,916 Epoch [3/100], Batch [70/298], Loss: 235.7224
+2025-08-28 11:10:34,953 Epoch [3/100], Batch [80/298], Loss: 240.2341
+2025-08-28 11:10:43,095 Epoch [3/100], Batch [90/298], Loss: 229.4738
+2025-08-28 11:10:51,218 Epoch [3/100], Batch [100/298], Loss: 270.2467
+2025-08-28 11:10:59,250 Epoch [3/100], Batch [110/298], Loss: 195.9205
+2025-08-28 11:11:07,187 Epoch [3/100], Batch [120/298], Loss: 269.4465
+2025-08-28 11:11:15,112 Epoch [3/100], Batch [130/298], Loss: 255.5537
+2025-08-28 11:11:22,980 Epoch [3/100], Batch [140/298], Loss: 250.0591
+2025-08-28 11:11:31,205 Epoch [3/100], Batch [150/298], Loss: 233.1160
+2025-08-28 11:11:39,381 Epoch [3/100], Batch [160/298], Loss: 246.6283
+2025-08-28 11:11:47,542 Epoch [3/100], Batch [170/298], Loss: 241.8704
+2025-08-28 11:11:55,542 Epoch [3/100], Batch [180/298], Loss: 262.7958
+2025-08-28 11:12:03,500 Epoch [3/100], Batch [190/298], Loss: 237.5274
+2025-08-28 11:12:11,477 Epoch [3/100], Batch [200/298], Loss: 231.7121
+2025-08-28 11:12:19,506 Epoch [3/100], Batch [210/298], Loss: 225.3577
+2025-08-28 11:12:27,328 Epoch [3/100], Batch [220/298], Loss: 284.3971
+2025-08-28 11:12:35,344 Epoch [3/100], Batch [230/298], Loss: 229.0385
+2025-08-28 11:12:43,505 Epoch [3/100], Batch [240/298], Loss: 260.8658
+2025-08-28 11:12:51,724 Epoch [3/100], Batch [250/298], Loss: 279.5883
+2025-08-28 11:12:59,677 Epoch [3/100], Batch [260/298], Loss: 291.8180
+2025-08-28 11:13:07,852 Epoch [3/100], Batch [270/298], Loss: 245.2809
+2025-08-28 11:13:15,864 Epoch [3/100], Batch [280/298], Loss: 292.0244
+2025-08-28 11:13:24,034 Epoch [3/100], Batch [290/298], Loss: 255.7564
+2025-08-28 11:13:30,098 Epoch [3/100] 完成, 用时: 237.68s
+2025-08-28 11:13:30,098 训练损失: 250.5209
+2025-08-28 11:13:30,098 任务 'longstay' 损失: 0.5550
+2025-08-28 11:13:30,098 开始验证...
+2025-08-28 11:13:30,098 开始评估MIMIC-IV任务...
+2025-08-28 11:14:14,687 
+平均性能指标:
+2025-08-28 11:14:14,687 avg_auroc = 0.8040
+2025-08-28 11:14:14,687 avg_auprc = 0.7977
+2025-08-28 11:14:14,687 avg_minpse = 0.7241
+2025-08-28 11:14:14,688 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:14:14,688 
+长期住院 (longstay):
+2025-08-28 11:14:14,688   AUROC: 0.8040
+2025-08-28 11:14:14,688   AUPRC: 0.7977
+2025-08-28 11:14:14,688   F1分数: 0.6638
+2025-08-28 11:14:14,689   准确率: 0.4968
+2025-08-28 11:14:14,689   精确率 (类别1): 0.4968
+2025-08-28 11:14:14,689   召回率 (类别1): 1.0000
+2025-08-28 11:14:14,689 =============================================================
+2025-08-28 11:14:14,689 验证指标: avg_auroc: 0.8040, avg_auprc: 0.7977, longstay_auroc: 0.8040, longstay_auprc: 0.7977
+2025-08-28 11:14:17,575 指标 'avg_auroc' 从 0.7939 提升到 0.8040, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:14:20,343 指标 'avg_auprc' 从 0.7888 提升到 0.7977, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:14:26,369 指标 'longstay_auroc' 从 0.7939 提升到 0.8040, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:14:32,236 指标 'longstay_auprc' 从 0.7888 提升到 0.7977, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:14:38,660 Epoch [4/100], Batch [10/298], Loss: 257.9551
+2025-08-28 11:14:44,696 Epoch [4/100], Batch [20/298], Loss: 261.9910
+2025-08-28 11:14:52,695 Epoch [4/100], Batch [30/298], Loss: 227.7915
+2025-08-28 11:15:00,902 Epoch [4/100], Batch [40/298], Loss: 252.0408
+2025-08-28 11:15:09,010 Epoch [4/100], Batch [50/298], Loss: 200.6665
+2025-08-28 11:15:17,155 Epoch [4/100], Batch [60/298], Loss: 290.0976
+2025-08-28 11:15:25,387 Epoch [4/100], Batch [70/298], Loss: 256.2636
+2025-08-28 11:15:33,484 Epoch [4/100], Batch [80/298], Loss: 273.7335
+2025-08-28 11:15:42,639 Epoch [4/100], Batch [90/298], Loss: 219.2172
+2025-08-28 11:15:50,825 Epoch [4/100], Batch [100/298], Loss: 256.6083
+2025-08-28 11:15:59,026 Epoch [4/100], Batch [110/298], Loss: 240.7585
+2025-08-28 11:16:07,174 Epoch [4/100], Batch [120/298], Loss: 243.5034
+2025-08-28 11:16:15,297 Epoch [4/100], Batch [130/298], Loss: 255.0018
+2025-08-28 11:16:23,277 Epoch [4/100], Batch [140/298], Loss: 281.4776
+2025-08-28 11:16:31,415 Epoch [4/100], Batch [150/298], Loss: 247.6973
+2025-08-28 11:16:39,675 Epoch [4/100], Batch [160/298], Loss: 180.6368
+2025-08-28 11:16:47,717 Epoch [4/100], Batch [170/298], Loss: 222.6245
+2025-08-28 11:16:55,999 Epoch [4/100], Batch [180/298], Loss: 265.0164
+2025-08-28 11:17:04,104 Epoch [4/100], Batch [190/298], Loss: 283.6804
+2025-08-28 11:17:12,370 Epoch [4/100], Batch [200/298], Loss: 248.8497
+2025-08-28 11:17:20,198 Epoch [4/100], Batch [210/298], Loss: 261.6965
+2025-08-28 11:17:28,555 Epoch [4/100], Batch [220/298], Loss: 252.2866
+2025-08-28 11:17:36,782 Epoch [4/100], Batch [230/298], Loss: 263.3235
+2025-08-28 11:17:44,937 Epoch [4/100], Batch [240/298], Loss: 271.6394
+2025-08-28 11:17:53,056 Epoch [4/100], Batch [250/298], Loss: 250.0314
+2025-08-28 11:18:01,273 Epoch [4/100], Batch [260/298], Loss: 278.6170
+2025-08-28 11:18:09,439 Epoch [4/100], Batch [270/298], Loss: 280.8174
+2025-08-28 11:18:17,614 Epoch [4/100], Batch [280/298], Loss: 246.6481
+2025-08-28 11:18:25,788 Epoch [4/100], Batch [290/298], Loss: 269.0114
+2025-08-28 11:18:32,111 Epoch [4/100] 完成, 用时: 239.87s
+2025-08-28 11:18:32,112 训练损失: 250.4815
+2025-08-28 11:18:32,112 任务 'longstay' 损失: 0.5480
+2025-08-28 11:18:32,112 开始验证...
+2025-08-28 11:18:32,112 开始评估MIMIC-IV任务...
+2025-08-28 11:19:18,168 
+平均性能指标:
+2025-08-28 11:19:18,168 avg_auroc = 0.8074
+2025-08-28 11:19:18,168 avg_auprc = 0.7992
+2025-08-28 11:19:18,168 avg_minpse = 0.7261
+2025-08-28 11:19:18,169 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:19:18,170 
+长期住院 (longstay):
+2025-08-28 11:19:18,170   AUROC: 0.8074
+2025-08-28 11:19:18,170   AUPRC: 0.7992
+2025-08-28 11:19:18,170   F1分数: 0.6638
+2025-08-28 11:19:18,170   准确率: 0.4968
+2025-08-28 11:19:18,170   精确率 (类别1): 0.4968
+2025-08-28 11:19:18,170   召回率 (类别1): 1.0000
+2025-08-28 11:19:18,170 =============================================================
+2025-08-28 11:19:18,170 验证指标: avg_auroc: 0.8074, avg_auprc: 0.7992, longstay_auroc: 0.8074, longstay_auprc: 0.7992
+2025-08-28 11:19:21,138 指标 'avg_auroc' 从 0.8040 提升到 0.8074, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:19:24,258 指标 'avg_auprc' 从 0.7977 提升到 0.7992, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:19:27,136 指标 'longstay_auroc' 从 0.8040 提升到 0.8074, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:19:33,093 指标 'longstay_auprc' 从 0.7977 提升到 0.7992, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:19:39,214 Epoch [5/100], Batch [10/298], Loss: 276.9111
+2025-08-28 11:19:45,946 Epoch [5/100], Batch [20/298], Loss: 234.5191
+2025-08-28 11:19:53,952 Epoch [5/100], Batch [30/298], Loss: 249.2246
+2025-08-28 11:20:01,950 Epoch [5/100], Batch [40/298], Loss: 231.4449
+2025-08-28 11:20:10,086 Epoch [5/100], Batch [50/298], Loss: 252.6894
+2025-08-28 11:20:18,080 Epoch [5/100], Batch [60/298], Loss: 276.1151
+2025-08-28 11:20:25,989 Epoch [5/100], Batch [70/298], Loss: 277.6169
+2025-08-28 11:20:33,995 Epoch [5/100], Batch [80/298], Loss: 232.7193
+2025-08-28 11:20:41,982 Epoch [5/100], Batch [90/298], Loss: 261.7221
+2025-08-28 11:20:49,984 Epoch [5/100], Batch [100/298], Loss: 266.6706
+2025-08-28 11:20:58,051 Epoch [5/100], Batch [110/298], Loss: 269.3806
+2025-08-28 11:21:06,020 Epoch [5/100], Batch [120/298], Loss: 252.3353
+2025-08-28 11:21:13,871 Epoch [5/100], Batch [130/298], Loss: 237.4730
+2025-08-28 11:21:21,837 Epoch [5/100], Batch [140/298], Loss: 270.1037
+2025-08-28 11:21:29,649 Epoch [5/100], Batch [150/298], Loss: 249.8466
+2025-08-28 11:21:37,746 Epoch [5/100], Batch [160/298], Loss: 231.6843
+2025-08-28 11:21:45,648 Epoch [5/100], Batch [170/298], Loss: 256.0997
+2025-08-28 11:21:53,538 Epoch [5/100], Batch [180/298], Loss: 220.8871
+2025-08-28 11:22:01,458 Epoch [5/100], Batch [190/298], Loss: 237.2785
+2025-08-28 11:22:09,373 Epoch [5/100], Batch [200/298], Loss: 239.3389
+2025-08-28 11:22:17,381 Epoch [5/100], Batch [210/298], Loss: 237.5612
+2025-08-28 11:22:25,312 Epoch [5/100], Batch [220/298], Loss: 238.3727
+2025-08-28 11:22:33,300 Epoch [5/100], Batch [230/298], Loss: 231.4748
+2025-08-28 11:22:41,315 Epoch [5/100], Batch [240/298], Loss: 218.8885
+2025-08-28 11:22:49,288 Epoch [5/100], Batch [250/298], Loss: 238.3853
+2025-08-28 11:22:57,330 Epoch [5/100], Batch [260/298], Loss: 282.0112
+2025-08-28 11:23:05,302 Epoch [5/100], Batch [270/298], Loss: 245.5173
+2025-08-28 11:23:13,247 Epoch [5/100], Batch [280/298], Loss: 228.3009
+2025-08-28 11:23:21,415 Epoch [5/100], Batch [290/298], Loss: 244.8601
+2025-08-28 11:23:27,370 Epoch [5/100] 完成, 用时: 234.27s
+2025-08-28 11:23:27,371 训练损失: 250.3356
+2025-08-28 11:23:27,371 任务 'longstay' 损失: 0.5379
+2025-08-28 11:23:27,371 开始验证...
+2025-08-28 11:23:27,371 开始评估MIMIC-IV任务...
+2025-08-28 11:24:12,213 
+平均性能指标:
+2025-08-28 11:24:12,213 avg_auroc = 0.8126
+2025-08-28 11:24:12,213 avg_auprc = 0.8055
+2025-08-28 11:24:12,213 avg_minpse = 0.7327
+2025-08-28 11:24:12,214 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:24:12,214 
+长期住院 (longstay):
+2025-08-28 11:24:12,214   AUROC: 0.8126
+2025-08-28 11:24:12,214   AUPRC: 0.8055
+2025-08-28 11:24:12,214   F1分数: 0.6638
+2025-08-28 11:24:12,214   准确率: 0.4968
+2025-08-28 11:24:12,215   精确率 (类别1): 0.4968
+2025-08-28 11:24:12,215   召回率 (类别1): 1.0000
+2025-08-28 11:24:12,215 =============================================================
+2025-08-28 11:24:12,215 验证指标: avg_auroc: 0.8126, avg_auprc: 0.8055, longstay_auroc: 0.8126, longstay_auprc: 0.8055
+2025-08-28 11:24:15,145 指标 'avg_auroc' 从 0.8074 提升到 0.8126, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:24:17,951 指标 'avg_auprc' 从 0.7992 提升到 0.8055, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:24:20,763 指标 'longstay_auroc' 从 0.8074 提升到 0.8126, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:24:28,308 指标 'longstay_auprc' 从 0.7992 提升到 0.8055, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:24:34,384 Epoch [6/100], Batch [10/298], Loss: 221.9949
+2025-08-28 11:24:41,685 Epoch [6/100], Batch [20/298], Loss: 262.9228
+2025-08-28 11:24:49,434 Epoch [6/100], Batch [30/298], Loss: 239.2373
+2025-08-28 11:24:57,371 Epoch [6/100], Batch [40/298], Loss: 271.4372
+2025-08-28 11:25:05,234 Epoch [6/100], Batch [50/298], Loss: 233.8725
+2025-08-28 11:25:13,105 Epoch [6/100], Batch [60/298], Loss: 289.1091
+2025-08-28 11:25:20,853 Epoch [6/100], Batch [70/298], Loss: 272.5161
+2025-08-28 11:25:28,634 Epoch [6/100], Batch [80/298], Loss: 215.1921
+2025-08-28 11:25:36,335 Epoch [6/100], Batch [90/298], Loss: 233.4954
+2025-08-28 11:25:44,220 Epoch [6/100], Batch [100/298], Loss: 257.9763
+2025-08-28 11:25:52,066 Epoch [6/100], Batch [110/298], Loss: 245.0974
+2025-08-28 11:25:59,923 Epoch [6/100], Batch [120/298], Loss: 268.5503
+2025-08-28 11:26:07,808 Epoch [6/100], Batch [130/298], Loss: 261.8866
+2025-08-28 11:26:15,679 Epoch [6/100], Batch [140/298], Loss: 289.5331
+2025-08-28 11:26:23,527 Epoch [6/100], Batch [150/298], Loss: 296.7532
+2025-08-28 11:26:31,440 Epoch [6/100], Batch [160/298], Loss: 261.4359
+2025-08-28 11:26:39,352 Epoch [6/100], Batch [170/298], Loss: 189.9137
+2025-08-28 11:26:47,231 Epoch [6/100], Batch [180/298], Loss: 211.7091
+2025-08-28 11:26:55,027 Epoch [6/100], Batch [190/298], Loss: 233.7683
+2025-08-28 11:27:02,879 Epoch [6/100], Batch [200/298], Loss: 277.5177
+2025-08-28 11:27:10,648 Epoch [6/100], Batch [210/298], Loss: 242.1401
+2025-08-28 11:27:18,588 Epoch [6/100], Batch [220/298], Loss: 268.6240
+2025-08-28 11:27:26,364 Epoch [6/100], Batch [230/298], Loss: 264.2006
+2025-08-28 11:27:34,289 Epoch [6/100], Batch [240/298], Loss: 265.5643
+2025-08-28 11:27:42,144 Epoch [6/100], Batch [250/298], Loss: 235.8481
+2025-08-28 11:27:50,314 Epoch [6/100], Batch [260/298], Loss: 206.0166
+2025-08-28 11:27:58,703 Epoch [6/100], Batch [270/298], Loss: 213.5269
+2025-08-28 11:28:06,462 Epoch [6/100], Batch [280/298], Loss: 287.6429
+2025-08-28 11:28:14,470 Epoch [6/100], Batch [290/298], Loss: 241.2769
+2025-08-28 11:28:20,551 Epoch [6/100] 完成, 用时: 232.24s
+2025-08-28 11:28:20,552 训练损失: 250.2771
+2025-08-28 11:28:20,552 任务 'longstay' 损失: 0.5315
+2025-08-28 11:28:20,552 开始验证...
+2025-08-28 11:28:20,552 开始评估MIMIC-IV任务...
+2025-08-28 11:29:07,555 
+平均性能指标:
+2025-08-28 11:29:07,555 avg_auroc = 0.8141
+2025-08-28 11:29:07,555 avg_auprc = 0.8076
+2025-08-28 11:29:07,555 avg_minpse = 0.7386
+2025-08-28 11:29:07,556 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:29:07,556 
+长期住院 (longstay):
+2025-08-28 11:29:07,556   AUROC: 0.8141
+2025-08-28 11:29:07,556   AUPRC: 0.8076
+2025-08-28 11:29:07,556   F1分数: 0.6638
+2025-08-28 11:29:07,557   准确率: 0.4968
+2025-08-28 11:29:07,557   精确率 (类别1): 0.4968
+2025-08-28 11:29:07,557   召回率 (类别1): 1.0000
+2025-08-28 11:29:07,557 =============================================================
+2025-08-28 11:29:07,557 验证指标: avg_auroc: 0.8141, avg_auprc: 0.8076, longstay_auroc: 0.8141, longstay_auprc: 0.8076
+2025-08-28 11:29:10,449 指标 'avg_auroc' 从 0.8126 提升到 0.8141, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:29:13,445 指标 'avg_auprc' 从 0.8055 提升到 0.8076, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:29:16,447 指标 'longstay_auroc' 从 0.8126 提升到 0.8141, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:29:19,442 指标 'longstay_auprc' 从 0.8055 提升到 0.8076, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:29:27,860 Epoch [7/100], Batch [10/298], Loss: 263.6611
+2025-08-28 11:29:35,739 Epoch [7/100], Batch [20/298], Loss: 219.2404
+2025-08-28 11:29:43,210 Epoch [7/100], Batch [30/298], Loss: 255.7276
+2025-08-28 11:29:51,260 Epoch [7/100], Batch [40/298], Loss: 270.7228
+2025-08-28 11:29:58,905 Epoch [7/100], Batch [50/298], Loss: 262.8992
+2025-08-28 11:30:06,852 Epoch [7/100], Batch [60/298], Loss: 221.6303
+2025-08-28 11:30:14,520 Epoch [7/100], Batch [70/298], Loss: 259.9847
+2025-08-28 11:30:22,413 Epoch [7/100], Batch [80/298], Loss: 245.8458
+2025-08-28 11:30:30,019 Epoch [7/100], Batch [90/298], Loss: 242.9471
+2025-08-28 11:30:38,120 Epoch [7/100], Batch [100/298], Loss: 258.2905
+2025-08-28 11:30:45,797 Epoch [7/100], Batch [110/298], Loss: 192.5607
+2025-08-28 11:30:53,774 Epoch [7/100], Batch [120/298], Loss: 254.8106
+2025-08-28 11:31:01,488 Epoch [7/100], Batch [130/298], Loss: 259.5206
+2025-08-28 11:31:09,377 Epoch [7/100], Batch [140/298], Loss: 264.4619
+2025-08-28 11:31:17,083 Epoch [7/100], Batch [150/298], Loss: 235.0975
+2025-08-28 11:31:24,866 Epoch [7/100], Batch [160/298], Loss: 228.8034
+2025-08-28 11:31:32,636 Epoch [7/100], Batch [170/298], Loss: 279.9693
+2025-08-28 11:31:40,405 Epoch [7/100], Batch [180/298], Loss: 288.3026
+2025-08-28 11:31:48,169 Epoch [7/100], Batch [190/298], Loss: 278.4794
+2025-08-28 11:31:55,988 Epoch [7/100], Batch [200/298], Loss: 304.9856
+2025-08-28 11:32:03,723 Epoch [7/100], Batch [210/298], Loss: 244.1397
+2025-08-28 11:32:11,557 Epoch [7/100], Batch [220/298], Loss: 246.3250
+2025-08-28 11:32:19,368 Epoch [7/100], Batch [230/298], Loss: 275.9801
+2025-08-28 11:32:27,189 Epoch [7/100], Batch [240/298], Loss: 267.2145
+2025-08-28 11:32:34,924 Epoch [7/100], Batch [250/298], Loss: 298.5892
+2025-08-28 11:32:42,707 Epoch [7/100], Batch [260/298], Loss: 236.5376
+2025-08-28 11:32:50,382 Epoch [7/100], Batch [270/298], Loss: 233.8291
+2025-08-28 11:32:58,269 Epoch [7/100], Batch [280/298], Loss: 261.2499
+2025-08-28 11:33:05,635 Epoch [7/100], Batch [290/298], Loss: 238.9203
+2025-08-28 11:33:11,328 Epoch [7/100] 完成, 用时: 231.88s
+2025-08-28 11:33:11,328 训练损失: 250.0939
+2025-08-28 11:33:11,328 任务 'longstay' 损失: 0.5269
+2025-08-28 11:33:11,328 开始验证...
+2025-08-28 11:33:11,328 开始评估MIMIC-IV任务...
+2025-08-28 11:33:54,242 
+平均性能指标:
+2025-08-28 11:33:54,242 avg_auroc = 0.8142
+2025-08-28 11:33:54,243 avg_auprc = 0.8051
+2025-08-28 11:33:54,243 avg_minpse = 0.7384
+2025-08-28 11:33:54,244 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:33:54,244 
+长期住院 (longstay):
+2025-08-28 11:33:54,244   AUROC: 0.8142
+2025-08-28 11:33:54,244   AUPRC: 0.8051
+2025-08-28 11:33:54,244   F1分数: 0.6638
+2025-08-28 11:33:54,244   准确率: 0.4968
+2025-08-28 11:33:54,244   精确率 (类别1): 0.4968
+2025-08-28 11:33:54,244   召回率 (类别1): 1.0000
+2025-08-28 11:33:54,244 =============================================================
+2025-08-28 11:33:54,244 验证指标: avg_auroc: 0.8142, avg_auprc: 0.8051, longstay_auroc: 0.8142, longstay_auprc: 0.8051
+2025-08-28 11:33:57,122 指标 'avg_auroc' 从 0.8141 提升到 0.8142, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:34:00,125 指标 'longstay_auroc' 从 0.8141 提升到 0.8142, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:34:08,623 Epoch [8/100], Batch [10/298], Loss: 244.6176
+2025-08-28 11:34:16,749 Epoch [8/100], Batch [20/298], Loss: 236.3261
+2025-08-28 11:34:24,808 Epoch [8/100], Batch [30/298], Loss: 264.2641
+2025-08-28 11:34:32,797 Epoch [8/100], Batch [40/298], Loss: 252.4367
+2025-08-28 11:34:40,997 Epoch [8/100], Batch [50/298], Loss: 219.7753
+2025-08-28 11:34:49,025 Epoch [8/100], Batch [60/298], Loss: 254.4612
+2025-08-28 11:34:57,215 Epoch [8/100], Batch [70/298], Loss: 249.1439
+2025-08-28 11:35:05,271 Epoch [8/100], Batch [80/298], Loss: 228.6734
+2025-08-28 11:35:13,394 Epoch [8/100], Batch [90/298], Loss: 201.5073
+2025-08-28 11:35:21,553 Epoch [8/100], Batch [100/298], Loss: 227.2131
+2025-08-28 11:35:29,761 Epoch [8/100], Batch [110/298], Loss: 216.8544
+2025-08-28 11:35:37,873 Epoch [8/100], Batch [120/298], Loss: 239.3700
+2025-08-28 11:35:46,043 Epoch [8/100], Batch [130/298], Loss: 255.1327
+2025-08-28 11:35:53,988 Epoch [8/100], Batch [140/298], Loss: 203.9818
+2025-08-28 11:36:01,950 Epoch [8/100], Batch [150/298], Loss: 270.8833
+2025-08-28 11:36:09,901 Epoch [8/100], Batch [160/298], Loss: 249.6482
+2025-08-28 11:36:18,062 Epoch [8/100], Batch [170/298], Loss: 247.3767
+2025-08-28 11:36:26,051 Epoch [8/100], Batch [180/298], Loss: 290.3474
+2025-08-28 11:36:34,292 Epoch [8/100], Batch [190/298], Loss: 222.5572
+2025-08-28 11:36:42,361 Epoch [8/100], Batch [200/298], Loss: 236.6402
+2025-08-28 11:36:50,496 Epoch [8/100], Batch [210/298], Loss: 253.4308
+2025-08-28 11:36:58,552 Epoch [8/100], Batch [220/298], Loss: 241.3223
+2025-08-28 11:37:06,760 Epoch [8/100], Batch [230/298], Loss: 224.8646
+2025-08-28 11:37:14,780 Epoch [8/100], Batch [240/298], Loss: 236.8561
+2025-08-28 11:37:22,822 Epoch [8/100], Batch [250/298], Loss: 269.0360
+2025-08-28 11:37:30,906 Epoch [8/100], Batch [260/298], Loss: 279.9570
+2025-08-28 11:37:39,093 Epoch [8/100], Batch [270/298], Loss: 252.6048
+2025-08-28 11:37:47,195 Epoch [8/100], Batch [280/298], Loss: 259.2454
+2025-08-28 11:37:54,948 Epoch [8/100], Batch [290/298], Loss: 257.9413
+2025-08-28 11:38:00,838 Epoch [8/100] 完成, 用时: 240.71s
+2025-08-28 11:38:00,839 训练损失: 250.1854
+2025-08-28 11:38:00,839 任务 'longstay' 损失: 0.5209
+2025-08-28 11:38:00,839 开始验证...
+2025-08-28 11:38:00,839 开始评估MIMIC-IV任务...
+2025-08-28 11:38:44,984 
+平均性能指标:
+2025-08-28 11:38:44,984 avg_auroc = 0.8142
+2025-08-28 11:38:44,984 avg_auprc = 0.8074
+2025-08-28 11:38:44,984 avg_minpse = 0.7356
+2025-08-28 11:38:44,985 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:38:44,985 
+长期住院 (longstay):
+2025-08-28 11:38:44,985   AUROC: 0.8142
+2025-08-28 11:38:44,985   AUPRC: 0.8074
+2025-08-28 11:38:44,985   F1分数: 0.6638
+2025-08-28 11:38:44,985   准确率: 0.4968
+2025-08-28 11:38:44,985   精确率 (类别1): 0.4968
+2025-08-28 11:38:44,985   召回率 (类别1): 1.0000
+2025-08-28 11:38:44,985 =============================================================
+2025-08-28 11:38:44,985 验证指标: avg_auroc: 0.8142, avg_auprc: 0.8074, longstay_auroc: 0.8142, longstay_auprc: 0.8074
+2025-08-28 11:38:47,803 指标 'avg_auroc' 从 0.8142 提升到 0.8142, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:38:50,593 指标 'longstay_auroc' 从 0.8142 提升到 0.8142, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:38:58,758 Epoch [9/100], Batch [10/298], Loss: 216.5072
+2025-08-28 11:39:06,395 Epoch [9/100], Batch [20/298], Loss: 236.1366
+2025-08-28 11:39:13,975 Epoch [9/100], Batch [30/298], Loss: 277.4098
+2025-08-28 11:39:23,200 Epoch [9/100], Batch [40/298], Loss: 226.4215
+2025-08-28 11:39:31,123 Epoch [9/100], Batch [50/298], Loss: 209.9457
+2025-08-28 11:39:38,981 Epoch [9/100], Batch [60/298], Loss: 219.8541
+2025-08-28 11:39:46,613 Epoch [9/100], Batch [70/298], Loss: 239.8523
+2025-08-28 11:39:54,534 Epoch [9/100], Batch [80/298], Loss: 254.8827
+2025-08-28 11:40:02,466 Epoch [9/100], Batch [90/298], Loss: 246.7621
+2025-08-28 11:40:10,268 Epoch [9/100], Batch [100/298], Loss: 238.1524
+2025-08-28 11:40:18,097 Epoch [9/100], Batch [110/298], Loss: 286.3847
+2025-08-28 11:40:25,547 Epoch [9/100], Batch [120/298], Loss: 299.8774
+2025-08-28 11:40:33,278 Epoch [9/100], Batch [130/298], Loss: 271.0523
+2025-08-28 11:40:40,778 Epoch [9/100], Batch [140/298], Loss: 269.2199
+2025-08-28 11:40:48,353 Epoch [9/100], Batch [150/298], Loss: 251.5874
+2025-08-28 11:40:55,931 Epoch [9/100], Batch [160/298], Loss: 248.4758
+2025-08-28 11:41:03,605 Epoch [9/100], Batch [170/298], Loss: 253.1956
+2025-08-28 11:41:11,149 Epoch [9/100], Batch [180/298], Loss: 230.4833
+2025-08-28 11:41:18,799 Epoch [9/100], Batch [190/298], Loss: 274.0041
+2025-08-28 11:41:26,475 Epoch [9/100], Batch [200/298], Loss: 262.2309
+2025-08-28 11:41:34,070 Epoch [9/100], Batch [210/298], Loss: 233.4820
+2025-08-28 11:41:41,639 Epoch [9/100], Batch [220/298], Loss: 257.6672
+2025-08-28 11:41:49,154 Epoch [9/100], Batch [230/298], Loss: 207.8900
+2025-08-28 11:41:56,692 Epoch [9/100], Batch [240/298], Loss: 246.0233
+2025-08-28 11:42:04,260 Epoch [9/100], Batch [250/298], Loss: 236.5362
+2025-08-28 11:42:11,849 Epoch [9/100], Batch [260/298], Loss: 283.9319
+2025-08-28 11:42:19,321 Epoch [9/100], Batch [270/298], Loss: 260.4685
+2025-08-28 11:42:26,818 Epoch [9/100], Batch [280/298], Loss: 231.5408
+2025-08-28 11:42:34,129 Epoch [9/100], Batch [290/298], Loss: 258.4688
+2025-08-28 11:42:39,915 Epoch [9/100] 完成, 用时: 229.32s
+2025-08-28 11:42:39,916 训练损失: 250.3672
+2025-08-28 11:42:39,916 任务 'longstay' 损失: 0.5162
+2025-08-28 11:42:39,916 开始验证...
+2025-08-28 11:42:39,916 开始评估MIMIC-IV任务...
+2025-08-28 11:43:24,389 
+平均性能指标:
+2025-08-28 11:43:24,389 avg_auroc = 0.8169
+2025-08-28 11:43:24,390 avg_auprc = 0.8089
+2025-08-28 11:43:24,390 avg_minpse = 0.7389
+2025-08-28 11:43:24,391 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:43:24,391 
+长期住院 (longstay):
+2025-08-28 11:43:24,391   AUROC: 0.8169
+2025-08-28 11:43:24,391   AUPRC: 0.8089
+2025-08-28 11:43:24,391   F1分数: 0.6638
+2025-08-28 11:43:24,391   准确率: 0.4968
+2025-08-28 11:43:24,391   精确率 (类别1): 0.4968
+2025-08-28 11:43:24,391   召回率 (类别1): 1.0000
+2025-08-28 11:43:24,391 =============================================================
+2025-08-28 11:43:24,391 验证指标: avg_auroc: 0.8169, avg_auprc: 0.8089, longstay_auroc: 0.8169, longstay_auprc: 0.8089
+2025-08-28 11:43:27,215 指标 'avg_auroc' 从 0.8142 提升到 0.8169, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 11:43:30,574 指标 'avg_auprc' 从 0.8076 提升到 0.8089, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 11:43:33,473 指标 'longstay_auroc' 从 0.8142 提升到 0.8169, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 11:43:36,400 指标 'longstay_auprc' 从 0.8076 提升到 0.8089, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 11:43:45,356 Epoch [10/100], Batch [10/298], Loss: 228.1828
+2025-08-28 11:43:53,508 Epoch [10/100], Batch [20/298], Loss: 275.8699
+2025-08-28 11:44:01,673 Epoch [10/100], Batch [30/298], Loss: 242.8010
+2025-08-28 11:44:09,855 Epoch [10/100], Batch [40/298], Loss: 265.0363
+2025-08-28 11:44:18,091 Epoch [10/100], Batch [50/298], Loss: 252.7840
+2025-08-28 11:44:26,170 Epoch [10/100], Batch [60/298], Loss: 282.7719
+2025-08-28 11:44:34,431 Epoch [10/100], Batch [70/298], Loss: 255.7141
+2025-08-28 11:44:42,777 Epoch [10/100], Batch [80/298], Loss: 247.0568
+2025-08-28 11:44:50,870 Epoch [10/100], Batch [90/298], Loss: 220.1166
+2025-08-28 11:44:59,163 Epoch [10/100], Batch [100/298], Loss: 254.0804
+2025-08-28 11:45:07,341 Epoch [10/100], Batch [110/298], Loss: 248.9000
+2025-08-28 11:45:15,627 Epoch [10/100], Batch [120/298], Loss: 245.1172
+2025-08-28 11:45:23,956 Epoch [10/100], Batch [130/298], Loss: 226.8335
+2025-08-28 11:45:32,202 Epoch [10/100], Batch [140/298], Loss: 268.5112
+2025-08-28 11:45:40,421 Epoch [10/100], Batch [150/298], Loss: 249.5871
+2025-08-28 11:45:48,777 Epoch [10/100], Batch [160/298], Loss: 255.3548
+2025-08-28 11:45:57,018 Epoch [10/100], Batch [170/298], Loss: 244.9724
+2025-08-28 11:46:05,236 Epoch [10/100], Batch [180/298], Loss: 255.5660
+2025-08-28 11:46:13,466 Epoch [10/100], Batch [190/298], Loss: 272.6982
+2025-08-28 11:46:21,608 Epoch [10/100], Batch [200/298], Loss: 243.9346
+2025-08-28 11:46:29,940 Epoch [10/100], Batch [210/298], Loss: 239.0197
+2025-08-28 11:46:38,097 Epoch [10/100], Batch [220/298], Loss: 268.9973
+2025-08-28 11:46:46,284 Epoch [10/100], Batch [230/298], Loss: 292.3286
+2025-08-28 11:46:54,440 Epoch [10/100], Batch [240/298], Loss: 281.0714
+2025-08-28 11:47:02,725 Epoch [10/100], Batch [250/298], Loss: 242.2000
+2025-08-28 11:47:10,882 Epoch [10/100], Batch [260/298], Loss: 272.3324
+2025-08-28 11:47:18,739 Epoch [10/100], Batch [270/298], Loss: 262.9341
+2025-08-28 11:47:26,137 Epoch [10/100], Batch [280/298], Loss: 281.5921
+2025-08-28 11:47:33,649 Epoch [10/100], Batch [290/298], Loss: 235.8371
+2025-08-28 11:47:39,171 Epoch [10/100] 完成, 用时: 242.77s
+2025-08-28 11:47:39,171 训练损失: 250.0906
+2025-08-28 11:47:39,171 任务 'longstay' 损失: 0.5104
+2025-08-28 11:47:39,171 开始验证...
+2025-08-28 11:47:39,171 开始评估MIMIC-IV任务...
+2025-08-28 11:48:26,343 
+平均性能指标:
+2025-08-28 11:48:26,343 avg_auroc = 0.8148
+2025-08-28 11:48:26,343 avg_auprc = 0.8062
+2025-08-28 11:48:26,343 avg_minpse = 0.7371
+2025-08-28 11:48:26,346 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:48:26,346 
+长期住院 (longstay):
+2025-08-28 11:48:26,346   AUROC: 0.8148
+2025-08-28 11:48:26,346   AUPRC: 0.8062
+2025-08-28 11:48:26,346   F1分数: 0.6638
+2025-08-28 11:48:26,346   准确率: 0.4968
+2025-08-28 11:48:26,347   精确率 (类别1): 0.4968
+2025-08-28 11:48:26,347   召回率 (类别1): 1.0000
+2025-08-28 11:48:26,347 =============================================================
+2025-08-28 11:48:26,347 验证指标: avg_auroc: 0.8148, avg_auprc: 0.8062, longstay_auroc: 0.8148, longstay_auprc: 0.8062
+2025-08-28 11:48:26,347 主要指标 'avg_auroc' 未提升: 1/10
+2025-08-28 11:48:34,569 Epoch [11/100], Batch [10/298], Loss: 209.8055
+2025-08-28 11:48:42,193 Epoch [11/100], Batch [20/298], Loss: 276.5887
+2025-08-28 11:48:49,849 Epoch [11/100], Batch [30/298], Loss: 239.0268
+2025-08-28 11:48:57,715 Epoch [11/100], Batch [40/298], Loss: 267.7302
+2025-08-28 11:49:05,298 Epoch [11/100], Batch [50/298], Loss: 221.7975
+2025-08-28 11:49:13,062 Epoch [11/100], Batch [60/298], Loss: 251.7489
+2025-08-28 11:49:20,869 Epoch [11/100], Batch [70/298], Loss: 238.2596
+2025-08-28 11:49:28,562 Epoch [11/100], Batch [80/298], Loss: 241.2032
+2025-08-28 11:49:36,273 Epoch [11/100], Batch [90/298], Loss: 232.8626
+2025-08-28 11:49:43,936 Epoch [11/100], Batch [100/298], Loss: 263.2590
+2025-08-28 11:49:51,578 Epoch [11/100], Batch [110/298], Loss: 239.1589
+2025-08-28 11:49:59,279 Epoch [11/100], Batch [120/298], Loss: 259.4639
+2025-08-28 11:50:06,905 Epoch [11/100], Batch [130/298], Loss: 272.3258
+2025-08-28 11:50:14,559 Epoch [11/100], Batch [140/298], Loss: 252.7110
+2025-08-28 11:50:22,200 Epoch [11/100], Batch [150/298], Loss: 290.3430
+2025-08-28 11:50:29,926 Epoch [11/100], Batch [160/298], Loss: 280.0391
+2025-08-28 11:50:37,484 Epoch [11/100], Batch [170/298], Loss: 237.4586
+2025-08-28 11:50:46,038 Epoch [11/100], Batch [180/298], Loss: 183.6432
+2025-08-28 11:50:54,232 Epoch [11/100], Batch [190/298], Loss: 293.9502
+2025-08-28 11:51:02,396 Epoch [11/100], Batch [200/298], Loss: 241.6707
+2025-08-28 11:51:10,590 Epoch [11/100], Batch [210/298], Loss: 270.2921
+2025-08-28 11:51:18,759 Epoch [11/100], Batch [220/298], Loss: 290.1369
+2025-08-28 11:51:26,355 Epoch [11/100], Batch [230/298], Loss: 238.1003
+2025-08-28 11:51:34,027 Epoch [11/100], Batch [240/298], Loss: 267.0410
+2025-08-28 11:51:41,595 Epoch [11/100], Batch [250/298], Loss: 268.4669
+2025-08-28 11:51:49,181 Epoch [11/100], Batch [260/298], Loss: 273.8586
+2025-08-28 11:51:56,741 Epoch [11/100], Batch [270/298], Loss: 232.2668
+2025-08-28 11:52:04,414 Epoch [11/100], Batch [280/298], Loss: 243.6609
+2025-08-28 11:52:11,795 Epoch [11/100], Batch [290/298], Loss: 254.4031
+2025-08-28 11:52:17,427 Epoch [11/100] 完成, 用时: 231.08s
+2025-08-28 11:52:17,427 训练损失: 250.2352
+2025-08-28 11:52:17,427 任务 'longstay' 损失: 0.5061
+2025-08-28 11:52:17,427 开始验证...
+2025-08-28 11:52:17,427 开始评估MIMIC-IV任务...
+2025-08-28 11:53:02,609 
+平均性能指标:
+2025-08-28 11:53:02,609 avg_auroc = 0.8129
+2025-08-28 11:53:02,609 avg_auprc = 0.8012
+2025-08-28 11:53:02,609 avg_minpse = 0.7389
+2025-08-28 11:53:02,610 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:53:02,610 
+长期住院 (longstay):
+2025-08-28 11:53:02,610   AUROC: 0.8129
+2025-08-28 11:53:02,610   AUPRC: 0.8012
+2025-08-28 11:53:02,610   F1分数: 0.6638
+2025-08-28 11:53:02,610   准确率: 0.4968
+2025-08-28 11:53:02,610   精确率 (类别1): 0.4968
+2025-08-28 11:53:02,610   召回率 (类别1): 1.0000
+2025-08-28 11:53:02,610 =============================================================
+2025-08-28 11:53:02,610 验证指标: avg_auroc: 0.8129, avg_auprc: 0.8012, longstay_auroc: 0.8129, longstay_auprc: 0.8012
+2025-08-28 11:53:02,611 主要指标 'avg_auroc' 未提升: 2/10
+2025-08-28 11:53:11,345 Epoch [12/100], Batch [10/298], Loss: 247.0699
+2025-08-28 11:53:19,438 Epoch [12/100], Batch [20/298], Loss: 311.5221
+2025-08-28 11:53:27,635 Epoch [12/100], Batch [30/298], Loss: 289.3027
+2025-08-28 11:53:35,880 Epoch [12/100], Batch [40/298], Loss: 191.2182
+2025-08-28 11:53:43,964 Epoch [12/100], Batch [50/298], Loss: 251.6806
+2025-08-28 11:53:52,070 Epoch [12/100], Batch [60/298], Loss: 246.9586
+2025-08-28 11:54:00,376 Epoch [12/100], Batch [70/298], Loss: 204.5758
+2025-08-28 11:54:08,597 Epoch [12/100], Batch [80/298], Loss: 266.4484
+2025-08-28 11:54:16,613 Epoch [12/100], Batch [90/298], Loss: 235.5994
+2025-08-28 11:54:24,860 Epoch [12/100], Batch [100/298], Loss: 269.0795
+2025-08-28 11:54:33,164 Epoch [12/100], Batch [110/298], Loss: 286.3897
+2025-08-28 11:54:41,355 Epoch [12/100], Batch [120/298], Loss: 256.2950
+2025-08-28 11:54:49,656 Epoch [12/100], Batch [130/298], Loss: 262.9930
+2025-08-28 11:54:57,880 Epoch [12/100], Batch [140/298], Loss: 290.4448
+2025-08-28 11:55:06,154 Epoch [12/100], Batch [150/298], Loss: 213.9887
+2025-08-28 11:55:14,275 Epoch [12/100], Batch [160/298], Loss: 222.3733
+2025-08-28 11:55:22,559 Epoch [12/100], Batch [170/298], Loss: 201.8392
+2025-08-28 11:55:30,769 Epoch [12/100], Batch [180/298], Loss: 200.6375
+2025-08-28 11:55:39,017 Epoch [12/100], Batch [190/298], Loss: 255.2282
+2025-08-28 11:55:47,286 Epoch [12/100], Batch [200/298], Loss: 214.4034
+2025-08-28 11:55:55,448 Epoch [12/100], Batch [210/298], Loss: 270.8034
+2025-08-28 11:56:03,635 Epoch [12/100], Batch [220/298], Loss: 231.3180
+2025-08-28 11:56:11,842 Epoch [12/100], Batch [230/298], Loss: 250.4322
+2025-08-28 11:56:20,069 Epoch [12/100], Batch [240/298], Loss: 262.2215
+2025-08-28 11:56:28,537 Epoch [12/100], Batch [250/298], Loss: 248.3592
+2025-08-28 11:56:36,711 Epoch [12/100], Batch [260/298], Loss: 257.9723
+2025-08-28 11:56:44,671 Epoch [12/100], Batch [270/298], Loss: 280.3879
+2025-08-28 11:56:52,199 Epoch [12/100], Batch [280/298], Loss: 248.0387
+2025-08-28 11:56:59,766 Epoch [12/100], Batch [290/298], Loss: 242.4380
+2025-08-28 11:57:05,554 Epoch [12/100] 完成, 用时: 242.94s
+2025-08-28 11:57:05,555 训练损失: 250.1598
+2025-08-28 11:57:05,555 任务 'longstay' 损失: 0.5010
+2025-08-28 11:57:05,555 开始验证...
+2025-08-28 11:57:05,555 开始评估MIMIC-IV任务...
+2025-08-28 11:57:51,989 
+平均性能指标:
+2025-08-28 11:57:51,990 avg_auroc = 0.8166
+2025-08-28 11:57:51,990 avg_auprc = 0.8075
+2025-08-28 11:57:51,990 avg_minpse = 0.7409
+2025-08-28 11:57:51,991 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 11:57:51,991 
+长期住院 (longstay):
+2025-08-28 11:57:51,991   AUROC: 0.8166
+2025-08-28 11:57:51,991   AUPRC: 0.8075
+2025-08-28 11:57:51,991   F1分数: 0.6638
+2025-08-28 11:57:51,991   准确率: 0.4968
+2025-08-28 11:57:51,991   精确率 (类别1): 0.4968
+2025-08-28 11:57:51,991   召回率 (类别1): 1.0000
+2025-08-28 11:57:51,991 =============================================================
+2025-08-28 11:57:51,991 验证指标: avg_auroc: 0.8166, avg_auprc: 0.8075, longstay_auroc: 0.8166, longstay_auprc: 0.8075
+2025-08-28 11:57:51,991 主要指标 'avg_auroc' 未提升: 3/10
+2025-08-28 11:58:00,296 Epoch [13/100], Batch [10/298], Loss: 240.6919
+2025-08-28 11:58:08,141 Epoch [13/100], Batch [20/298], Loss: 265.8040
+2025-08-28 11:58:15,904 Epoch [13/100], Batch [30/298], Loss: 277.7889
+2025-08-28 11:58:23,682 Epoch [13/100], Batch [40/298], Loss: 302.9608
+2025-08-28 11:58:31,462 Epoch [13/100], Batch [50/298], Loss: 242.9398
+2025-08-28 11:58:39,216 Epoch [13/100], Batch [60/298], Loss: 242.7378
+2025-08-28 11:58:47,044 Epoch [13/100], Batch [70/298], Loss: 264.7743
+2025-08-28 11:58:54,667 Epoch [13/100], Batch [80/298], Loss: 247.3974
+2025-08-28 11:59:02,466 Epoch [13/100], Batch [90/298], Loss: 271.3062
+2025-08-28 11:59:10,366 Epoch [13/100], Batch [100/298], Loss: 243.3344
+2025-08-28 11:59:18,228 Epoch [13/100], Batch [110/298], Loss: 260.6924
+2025-08-28 11:59:26,148 Epoch [13/100], Batch [120/298], Loss: 225.0158
+2025-08-28 11:59:33,928 Epoch [13/100], Batch [130/298], Loss: 297.6034
+2025-08-28 11:59:41,734 Epoch [13/100], Batch [140/298], Loss: 260.8865
+2025-08-28 11:59:49,656 Epoch [13/100], Batch [150/298], Loss: 246.1985
+2025-08-28 11:59:57,288 Epoch [13/100], Batch [160/298], Loss: 234.9586
+2025-08-28 12:00:05,232 Epoch [13/100], Batch [170/298], Loss: 235.6489
+2025-08-28 12:00:13,038 Epoch [13/100], Batch [180/298], Loss: 256.9465
+2025-08-28 12:00:20,729 Epoch [13/100], Batch [190/298], Loss: 247.6078
+2025-08-28 12:00:28,520 Epoch [13/100], Batch [200/298], Loss: 247.2471
+2025-08-28 12:00:36,297 Epoch [13/100], Batch [210/298], Loss: 248.7443
+2025-08-28 12:00:43,869 Epoch [13/100], Batch [220/298], Loss: 271.7273
+2025-08-28 12:00:51,673 Epoch [13/100], Batch [230/298], Loss: 266.0366
+2025-08-28 12:00:59,461 Epoch [13/100], Batch [240/298], Loss: 262.9416
+2025-08-28 12:01:07,209 Epoch [13/100], Batch [250/298], Loss: 259.7624
+2025-08-28 12:01:14,989 Epoch [13/100], Batch [260/298], Loss: 277.5825
+2025-08-28 12:01:22,789 Epoch [13/100], Batch [270/298], Loss: 227.0091
+2025-08-28 12:01:30,989 Epoch [13/100], Batch [280/298], Loss: 247.9136
+2025-08-28 12:01:38,530 Epoch [13/100], Batch [290/298], Loss: 245.7703
+2025-08-28 12:01:44,073 Epoch [13/100] 完成, 用时: 232.08s
+2025-08-28 12:01:44,074 训练损失: 250.3053
+2025-08-28 12:01:44,074 任务 'longstay' 损失: 0.4964
+2025-08-28 12:01:44,074 开始验证...
+2025-08-28 12:01:44,074 开始评估MIMIC-IV任务...
+2025-08-28 12:02:27,504 
+平均性能指标:
+2025-08-28 12:02:27,504 avg_auroc = 0.8185
+2025-08-28 12:02:27,504 avg_auprc = 0.8069
+2025-08-28 12:02:27,504 avg_minpse = 0.7382
+2025-08-28 12:02:27,505 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:02:27,505 
+长期住院 (longstay):
+2025-08-28 12:02:27,505   AUROC: 0.8185
+2025-08-28 12:02:27,505   AUPRC: 0.8069
+2025-08-28 12:02:27,505   F1分数: 0.6638
+2025-08-28 12:02:27,505   准确率: 0.4968
+2025-08-28 12:02:27,505   精确率 (类别1): 0.4968
+2025-08-28 12:02:27,505   召回率 (类别1): 1.0000
+2025-08-28 12:02:27,505 =============================================================
+2025-08-28 12:02:27,505 验证指标: avg_auroc: 0.8185, avg_auprc: 0.8069, longstay_auroc: 0.8185, longstay_auprc: 0.8069
+2025-08-28 12:02:30,469 指标 'avg_auroc' 从 0.8169 提升到 0.8185, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 12:02:33,334 指标 'longstay_auroc' 从 0.8169 提升到 0.8185, 保存模型到 ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 12:02:41,754 Epoch [14/100], Batch [10/298], Loss: 241.1806
+2025-08-28 12:02:49,628 Epoch [14/100], Batch [20/298], Loss: 253.3753
+2025-08-28 12:02:57,381 Epoch [14/100], Batch [30/298], Loss: 276.3395
+2025-08-28 12:03:05,031 Epoch [14/100], Batch [40/298], Loss: 282.2760
+2025-08-28 12:03:12,736 Epoch [14/100], Batch [50/298], Loss: 211.3997
+2025-08-28 12:03:20,451 Epoch [14/100], Batch [60/298], Loss: 280.2738
+2025-08-28 12:03:28,086 Epoch [14/100], Batch [70/298], Loss: 230.0319
+2025-08-28 12:03:35,737 Epoch [14/100], Batch [80/298], Loss: 290.7845
+2025-08-28 12:03:43,306 Epoch [14/100], Batch [90/298], Loss: 259.5727
+2025-08-28 12:03:51,015 Epoch [14/100], Batch [100/298], Loss: 252.9648
+2025-08-28 12:03:58,881 Epoch [14/100], Batch [110/298], Loss: 257.2114
+2025-08-28 12:04:06,494 Epoch [14/100], Batch [120/298], Loss: 189.3617
+2025-08-28 12:04:14,201 Epoch [14/100], Batch [130/298], Loss: 263.6714
+2025-08-28 12:04:21,895 Epoch [14/100], Batch [140/298], Loss: 272.9841
+2025-08-28 12:04:29,443 Epoch [14/100], Batch [150/298], Loss: 236.2067
+2025-08-28 12:04:37,027 Epoch [14/100], Batch [160/298], Loss: 207.1465
+2025-08-28 12:04:44,858 Epoch [14/100], Batch [170/298], Loss: 207.2716
+2025-08-28 12:04:52,474 Epoch [14/100], Batch [180/298], Loss: 263.5767
+2025-08-28 12:04:59,986 Epoch [14/100], Batch [190/298], Loss: 243.6133
+2025-08-28 12:05:07,685 Epoch [14/100], Batch [200/298], Loss: 246.6495
+2025-08-28 12:05:15,254 Epoch [14/100], Batch [210/298], Loss: 268.4225
+2025-08-28 12:05:22,992 Epoch [14/100], Batch [220/298], Loss: 245.5939
+2025-08-28 12:05:30,637 Epoch [14/100], Batch [230/298], Loss: 256.7605
+2025-08-28 12:05:38,576 Epoch [14/100], Batch [240/298], Loss: 260.0632
+2025-08-28 12:05:46,212 Epoch [14/100], Batch [250/298], Loss: 263.4940
+2025-08-28 12:05:53,926 Epoch [14/100], Batch [260/298], Loss: 233.3964
+2025-08-28 12:06:01,689 Epoch [14/100], Batch [270/298], Loss: 271.3462
+2025-08-28 12:06:09,250 Epoch [14/100], Batch [280/298], Loss: 234.7327
+2025-08-28 12:06:16,674 Epoch [14/100], Batch [290/298], Loss: 256.0273
+2025-08-28 12:06:22,407 Epoch [14/100] 完成, 用时: 229.07s
+2025-08-28 12:06:22,407 训练损失: 250.1397
+2025-08-28 12:06:22,407 任务 'longstay' 损失: 0.4908
+2025-08-28 12:06:22,407 开始验证...
+2025-08-28 12:06:22,407 开始评估MIMIC-IV任务...
+2025-08-28 12:07:09,195 
+平均性能指标:
+2025-08-28 12:07:09,196 avg_auroc = 0.8143
+2025-08-28 12:07:09,196 avg_auprc = 0.8023
+2025-08-28 12:07:09,196 avg_minpse = 0.7381
+2025-08-28 12:07:09,197 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:07:09,197 
+长期住院 (longstay):
+2025-08-28 12:07:09,197   AUROC: 0.8143
+2025-08-28 12:07:09,197   AUPRC: 0.8023
+2025-08-28 12:07:09,197   F1分数: 0.6638
+2025-08-28 12:07:09,197   准确率: 0.4968
+2025-08-28 12:07:09,197   精确率 (类别1): 0.4968
+2025-08-28 12:07:09,197   召回率 (类别1): 1.0000
+2025-08-28 12:07:09,197 =============================================================
+2025-08-28 12:07:09,197 验证指标: avg_auroc: 0.8143, avg_auprc: 0.8023, longstay_auroc: 0.8143, longstay_auprc: 0.8023
+2025-08-28 12:07:09,197 主要指标 'avg_auroc' 未提升: 1/10
+2025-08-28 12:07:17,641 Epoch [15/100], Batch [10/298], Loss: 292.0432
+2025-08-28 12:07:25,554 Epoch [15/100], Batch [20/298], Loss: 266.0424
+2025-08-28 12:07:33,694 Epoch [15/100], Batch [30/298], Loss: 258.5576
+2025-08-28 12:07:41,642 Epoch [15/100], Batch [40/298], Loss: 240.1291
+2025-08-28 12:07:49,607 Epoch [15/100], Batch [50/298], Loss: 263.6711
+2025-08-28 12:07:57,664 Epoch [15/100], Batch [60/298], Loss: 295.8565
+2025-08-28 12:08:05,669 Epoch [15/100], Batch [70/298], Loss: 256.1987
+2025-08-28 12:08:13,672 Epoch [15/100], Batch [80/298], Loss: 233.4827
+2025-08-28 12:08:21,743 Epoch [15/100], Batch [90/298], Loss: 254.4769
+2025-08-28 12:08:29,751 Epoch [15/100], Batch [100/298], Loss: 292.7824
+2025-08-28 12:08:37,708 Epoch [15/100], Batch [110/298], Loss: 231.6569
+2025-08-28 12:08:45,680 Epoch [15/100], Batch [120/298], Loss: 233.2533
+2025-08-28 12:08:53,749 Epoch [15/100], Batch [130/298], Loss: 286.9188
+2025-08-28 12:09:01,716 Epoch [15/100], Batch [140/298], Loss: 249.5789
+2025-08-28 12:09:09,646 Epoch [15/100], Batch [150/298], Loss: 234.7073
+2025-08-28 12:09:17,813 Epoch [15/100], Batch [160/298], Loss: 276.0788
+2025-08-28 12:09:25,750 Epoch [15/100], Batch [170/298], Loss: 270.7678
+2025-08-28 12:09:33,746 Epoch [15/100], Batch [180/298], Loss: 295.9926
+2025-08-28 12:09:41,833 Epoch [15/100], Batch [190/298], Loss: 252.4745
+2025-08-28 12:09:49,713 Epoch [15/100], Batch [200/298], Loss: 201.8671
+2025-08-28 12:09:57,797 Epoch [15/100], Batch [210/298], Loss: 248.6953
+2025-08-28 12:10:05,783 Epoch [15/100], Batch [220/298], Loss: 205.9991
+2025-08-28 12:10:13,875 Epoch [15/100], Batch [230/298], Loss: 266.5176
+2025-08-28 12:10:21,847 Epoch [15/100], Batch [240/298], Loss: 262.6339
+2025-08-28 12:10:29,724 Epoch [15/100], Batch [250/298], Loss: 266.2806
+2025-08-28 12:10:37,824 Epoch [15/100], Batch [260/298], Loss: 266.7755
+2025-08-28 12:10:45,607 Epoch [15/100], Batch [270/298], Loss: 230.3225
+2025-08-28 12:10:53,228 Epoch [15/100], Batch [280/298], Loss: 254.2326
+2025-08-28 12:11:00,764 Epoch [15/100], Batch [290/298], Loss: 249.3548
+2025-08-28 12:11:06,516 Epoch [15/100] 完成, 用时: 237.32s
+2025-08-28 12:11:06,516 训练损失: 250.1701
+2025-08-28 12:11:06,516 任务 'longstay' 损失: 0.4872
+2025-08-28 12:11:06,516 开始验证...
+2025-08-28 12:11:06,516 开始评估MIMIC-IV任务...
+2025-08-28 12:11:52,152 
+平均性能指标:
+2025-08-28 12:11:52,152 avg_auroc = 0.8150
+2025-08-28 12:11:52,152 avg_auprc = 0.8012
+2025-08-28 12:11:52,152 avg_minpse = 0.7403
+2025-08-28 12:11:52,153 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:11:52,153 
+长期住院 (longstay):
+2025-08-28 12:11:52,153   AUROC: 0.8150
+2025-08-28 12:11:52,153   AUPRC: 0.8012
+2025-08-28 12:11:52,153   F1分数: 0.6638
+2025-08-28 12:11:52,153   准确率: 0.4968
+2025-08-28 12:11:52,153   精确率 (类别1): 0.4968
+2025-08-28 12:11:52,153   召回率 (类别1): 1.0000
+2025-08-28 12:11:52,153 =============================================================
+2025-08-28 12:11:52,153 验证指标: avg_auroc: 0.8150, avg_auprc: 0.8012, longstay_auroc: 0.8150, longstay_auprc: 0.8012
+2025-08-28 12:11:52,153 主要指标 'avg_auroc' 未提升: 2/10
+2025-08-28 12:12:00,394 Epoch [16/100], Batch [10/298], Loss: 224.8240
+2025-08-28 12:12:08,190 Epoch [16/100], Batch [20/298], Loss: 260.5926
+2025-08-28 12:12:15,995 Epoch [16/100], Batch [30/298], Loss: 263.5306
+2025-08-28 12:12:23,527 Epoch [16/100], Batch [40/298], Loss: 259.6148
+2025-08-28 12:12:31,912 Epoch [16/100], Batch [50/298], Loss: 221.7824
+2025-08-28 12:12:41,962 Epoch [16/100], Batch [60/298], Loss: 214.5409
+2025-08-28 12:12:50,091 Epoch [16/100], Batch [70/298], Loss: 251.2243
+2025-08-28 12:12:58,201 Epoch [16/100], Batch [80/298], Loss: 231.3568
+2025-08-28 12:13:06,188 Epoch [16/100], Batch [90/298], Loss: 287.6482
+2025-08-28 12:13:14,368 Epoch [16/100], Batch [100/298], Loss: 220.9789
+2025-08-28 12:13:22,309 Epoch [16/100], Batch [110/298], Loss: 255.3076
+2025-08-28 12:13:30,440 Epoch [16/100], Batch [120/298], Loss: 271.2080
+2025-08-28 12:13:38,519 Epoch [16/100], Batch [130/298], Loss: 231.2676
+2025-08-28 12:13:46,645 Epoch [16/100], Batch [140/298], Loss: 305.4043
+2025-08-28 12:13:54,776 Epoch [16/100], Batch [150/298], Loss: 231.6563
+2025-08-28 12:14:03,006 Epoch [16/100], Batch [160/298], Loss: 222.5592
+2025-08-28 12:14:10,999 Epoch [16/100], Batch [170/298], Loss: 258.3231
+2025-08-28 12:14:19,194 Epoch [16/100], Batch [180/298], Loss: 256.8303
+2025-08-28 12:14:27,206 Epoch [16/100], Batch [190/298], Loss: 246.8990
+2025-08-28 12:14:35,433 Epoch [16/100], Batch [200/298], Loss: 231.0724
+2025-08-28 12:14:43,465 Epoch [16/100], Batch [210/298], Loss: 249.5347
+2025-08-28 12:14:51,762 Epoch [16/100], Batch [220/298], Loss: 266.1045
+2025-08-28 12:14:59,797 Epoch [16/100], Batch [230/298], Loss: 277.4698
+2025-08-28 12:15:08,013 Epoch [16/100], Batch [240/298], Loss: 298.6219
+2025-08-28 12:15:15,963 Epoch [16/100], Batch [250/298], Loss: 260.8928
+2025-08-28 12:15:24,171 Epoch [16/100], Batch [260/298], Loss: 253.8554
+2025-08-28 12:15:31,443 Epoch [16/100], Batch [270/298], Loss: 235.9148
+2025-08-28 12:15:38,994 Epoch [16/100], Batch [280/298], Loss: 227.4384
+2025-08-28 12:15:46,553 Epoch [16/100], Batch [290/298], Loss: 223.8008
+2025-08-28 12:15:52,369 Epoch [16/100] 完成, 用时: 240.21s
+2025-08-28 12:15:52,369 训练损失: 250.1556
+2025-08-28 12:15:52,369 任务 'longstay' 损失: 0.4838
+2025-08-28 12:15:52,369 开始验证...
+2025-08-28 12:15:52,370 开始评估MIMIC-IV任务...
+2025-08-28 12:16:38,896 
+平均性能指标:
+2025-08-28 12:16:38,897 avg_auroc = 0.8152
+2025-08-28 12:16:38,897 avg_auprc = 0.8013
+2025-08-28 12:16:38,897 avg_minpse = 0.7414
+2025-08-28 12:16:38,898 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:16:38,898 
+长期住院 (longstay):
+2025-08-28 12:16:38,898   AUROC: 0.8152
+2025-08-28 12:16:38,898   AUPRC: 0.8013
+2025-08-28 12:16:38,898   F1分数: 0.6638
+2025-08-28 12:16:38,898   准确率: 0.4968
+2025-08-28 12:16:38,898   精确率 (类别1): 0.4968
+2025-08-28 12:16:38,898   召回率 (类别1): 1.0000
+2025-08-28 12:16:38,898 =============================================================
+2025-08-28 12:16:38,898 验证指标: avg_auroc: 0.8152, avg_auprc: 0.8013, longstay_auroc: 0.8152, longstay_auprc: 0.8013
+2025-08-28 12:16:38,898 主要指标 'avg_auroc' 未提升: 3/10
+2025-08-28 12:16:47,756 Epoch [17/100], Batch [10/298], Loss: 262.4068
+2025-08-28 12:16:56,327 Epoch [17/100], Batch [20/298], Loss: 234.6620
+2025-08-28 12:17:04,897 Epoch [17/100], Batch [30/298], Loss: 260.7514
+2025-08-28 12:17:13,525 Epoch [17/100], Batch [40/298], Loss: 281.4442
+2025-08-28 12:17:22,155 Epoch [17/100], Batch [50/298], Loss: 231.3344
+2025-08-28 12:17:30,672 Epoch [17/100], Batch [60/298], Loss: 279.3824
+2025-08-28 12:17:39,465 Epoch [17/100], Batch [70/298], Loss: 222.7639
+2025-08-28 12:17:48,013 Epoch [17/100], Batch [80/298], Loss: 266.1301
+2025-08-28 12:17:56,613 Epoch [17/100], Batch [90/298], Loss: 240.5213
+2025-08-28 12:18:04,707 Epoch [17/100], Batch [100/298], Loss: 249.6369
+2025-08-28 12:18:12,578 Epoch [17/100], Batch [110/298], Loss: 258.2625
+2025-08-28 12:18:20,479 Epoch [17/100], Batch [120/298], Loss: 243.1961
+2025-08-28 12:18:28,312 Epoch [17/100], Batch [130/298], Loss: 259.7221
+2025-08-28 12:18:36,187 Epoch [17/100], Batch [140/298], Loss: 265.5987
+2025-08-28 12:18:44,119 Epoch [17/100], Batch [150/298], Loss: 210.1410
+2025-08-28 12:18:51,807 Epoch [17/100], Batch [160/298], Loss: 259.5195
+2025-08-28 12:18:59,457 Epoch [17/100], Batch [170/298], Loss: 264.5419
+2025-08-28 12:19:06,420 Epoch [17/100], Batch [180/298], Loss: 279.6250
+2025-08-28 12:19:13,993 Epoch [17/100], Batch [190/298], Loss: 284.2821
+2025-08-28 12:19:21,411 Epoch [17/100], Batch [200/298], Loss: 262.0565
+2025-08-28 12:19:29,015 Epoch [17/100], Batch [210/298], Loss: 233.9896
+2025-08-28 12:19:36,712 Epoch [17/100], Batch [220/298], Loss: 239.2567
+2025-08-28 12:19:44,212 Epoch [17/100], Batch [230/298], Loss: 244.6147
+2025-08-28 12:19:51,750 Epoch [17/100], Batch [240/298], Loss: 239.2886
+2025-08-28 12:19:59,336 Epoch [17/100], Batch [250/298], Loss: 253.1244
+2025-08-28 12:20:06,933 Epoch [17/100], Batch [260/298], Loss: 275.0298
+2025-08-28 12:20:14,328 Epoch [17/100], Batch [270/298], Loss: 270.7011
+2025-08-28 12:20:22,068 Epoch [17/100], Batch [280/298], Loss: 232.5156
+2025-08-28 12:20:29,810 Epoch [17/100], Batch [290/298], Loss: 245.9979
+2025-08-28 12:20:35,693 Epoch [17/100] 完成, 用时: 236.79s
+2025-08-28 12:20:35,694 训练损失: 250.2564
+2025-08-28 12:20:35,694 任务 'longstay' 损失: 0.4810
+2025-08-28 12:20:35,694 开始验证...
+2025-08-28 12:20:35,694 开始评估MIMIC-IV任务...
+2025-08-28 12:21:20,063 
+平均性能指标:
+2025-08-28 12:21:20,063 avg_auroc = 0.8147
+2025-08-28 12:21:20,063 avg_auprc = 0.8033
+2025-08-28 12:21:20,063 avg_minpse = 0.7384
+2025-08-28 12:21:20,064 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:21:20,064 
+长期住院 (longstay):
+2025-08-28 12:21:20,064   AUROC: 0.8147
+2025-08-28 12:21:20,064   AUPRC: 0.8033
+2025-08-28 12:21:20,064   F1分数: 0.6638
+2025-08-28 12:21:20,064   准确率: 0.4968
+2025-08-28 12:21:20,064   精确率 (类别1): 0.4968
+2025-08-28 12:21:20,064   召回率 (类别1): 1.0000
+2025-08-28 12:21:20,064 =============================================================
+2025-08-28 12:21:20,064 验证指标: avg_auroc: 0.8147, avg_auprc: 0.8033, longstay_auroc: 0.8147, longstay_auprc: 0.8033
+2025-08-28 12:21:20,065 主要指标 'avg_auroc' 未提升: 4/10
+2025-08-28 12:21:28,705 Epoch [18/100], Batch [10/298], Loss: 258.4148
+2025-08-28 12:21:36,708 Epoch [18/100], Batch [20/298], Loss: 244.2821
+2025-08-28 12:21:44,649 Epoch [18/100], Batch [30/298], Loss: 264.0338
+2025-08-28 12:21:52,704 Epoch [18/100], Batch [40/298], Loss: 214.3729
+2025-08-28 12:22:00,681 Epoch [18/100], Batch [50/298], Loss: 261.5256
+2025-08-28 12:22:08,744 Epoch [18/100], Batch [60/298], Loss: 236.1947
+2025-08-28 12:22:16,768 Epoch [18/100], Batch [70/298], Loss: 208.3567
+2025-08-28 12:22:24,621 Epoch [18/100], Batch [80/298], Loss: 253.1927
+2025-08-28 12:22:32,538 Epoch [18/100], Batch [90/298], Loss: 262.5787
+2025-08-28 12:22:40,472 Epoch [18/100], Batch [100/298], Loss: 241.3134
+2025-08-28 12:22:48,462 Epoch [18/100], Batch [110/298], Loss: 251.6610
+2025-08-28 12:22:56,382 Epoch [18/100], Batch [120/298], Loss: 263.4175
+2025-08-28 12:23:04,250 Epoch [18/100], Batch [130/298], Loss: 273.7365
+2025-08-28 12:23:12,192 Epoch [18/100], Batch [140/298], Loss: 273.6089
+2025-08-28 12:23:19,996 Epoch [18/100], Batch [150/298], Loss: 229.1907
+2025-08-28 12:23:27,912 Epoch [18/100], Batch [160/298], Loss: 248.8113
+2025-08-28 12:23:35,760 Epoch [18/100], Batch [170/298], Loss: 246.5408
+2025-08-28 12:23:43,685 Epoch [18/100], Batch [180/298], Loss: 277.6611
+2025-08-28 12:23:51,624 Epoch [18/100], Batch [190/298], Loss: 234.2662
+2025-08-28 12:24:00,051 Epoch [18/100], Batch [200/298], Loss: 262.9467
+2025-08-28 12:24:08,144 Epoch [18/100], Batch [210/298], Loss: 203.0969
+2025-08-28 12:24:16,011 Epoch [18/100], Batch [220/298], Loss: 199.9274
+2025-08-28 12:24:23,959 Epoch [18/100], Batch [230/298], Loss: 231.7647
+2025-08-28 12:24:31,824 Epoch [18/100], Batch [240/298], Loss: 238.9566
+2025-08-28 12:24:39,626 Epoch [18/100], Batch [250/298], Loss: 240.0547
+2025-08-28 12:24:47,498 Epoch [18/100], Batch [260/298], Loss: 262.7377
+2025-08-28 12:24:55,391 Epoch [18/100], Batch [270/298], Loss: 302.9546
+2025-08-28 12:25:03,080 Epoch [18/100], Batch [280/298], Loss: 276.8786
+2025-08-28 12:25:10,450 Epoch [18/100], Batch [290/298], Loss: 270.8606
+2025-08-28 12:25:16,090 Epoch [18/100] 完成, 用时: 236.02s
+2025-08-28 12:25:16,091 训练损失: 250.2865
+2025-08-28 12:25:16,091 任务 'longstay' 损失: 0.4794
+2025-08-28 12:25:16,091 开始验证...
+2025-08-28 12:25:16,091 开始评估MIMIC-IV任务...
+2025-08-28 12:26:00,013 
+平均性能指标:
+2025-08-28 12:26:00,014 avg_auroc = 0.8129
+2025-08-28 12:26:00,014 avg_auprc = 0.7981
+2025-08-28 12:26:00,014 avg_minpse = 0.7379
+2025-08-28 12:26:00,014 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:26:00,015 
+长期住院 (longstay):
+2025-08-28 12:26:00,015   AUROC: 0.8129
+2025-08-28 12:26:00,015   AUPRC: 0.7981
+2025-08-28 12:26:00,015   F1分数: 0.6638
+2025-08-28 12:26:00,015   准确率: 0.4968
+2025-08-28 12:26:00,015   精确率 (类别1): 0.4968
+2025-08-28 12:26:00,015   召回率 (类别1): 1.0000
+2025-08-28 12:26:00,015 =============================================================
+2025-08-28 12:26:00,015 验证指标: avg_auroc: 0.8129, avg_auprc: 0.7981, longstay_auroc: 0.8129, longstay_auprc: 0.7981
+2025-08-28 12:26:00,015 主要指标 'avg_auroc' 未提升: 5/10
+2025-08-28 12:26:08,051 Epoch [19/100], Batch [10/298], Loss: 232.4400
+2025-08-28 12:26:15,652 Epoch [19/100], Batch [20/298], Loss: 238.9642
+2025-08-28 12:26:23,251 Epoch [19/100], Batch [30/298], Loss: 274.3427
+2025-08-28 12:26:30,794 Epoch [19/100], Batch [40/298], Loss: 251.9644
+2025-08-28 12:26:37,007 Epoch [19/100], Batch [50/298], Loss: 292.5817
+2025-08-28 12:26:42,380 Epoch [19/100], Batch [60/298], Loss: 270.3681
+2025-08-28 12:26:47,824 Epoch [19/100], Batch [70/298], Loss: 254.2041
+2025-08-28 12:26:54,486 Epoch [19/100], Batch [80/298], Loss: 289.4471
+2025-08-28 12:27:02,377 Epoch [19/100], Batch [90/298], Loss: 236.7193
+2025-08-28 12:27:10,163 Epoch [19/100], Batch [100/298], Loss: 195.0501
+2025-08-28 12:27:17,993 Epoch [19/100], Batch [110/298], Loss: 244.7864
+2025-08-28 12:27:25,680 Epoch [19/100], Batch [120/298], Loss: 267.4961
+2025-08-28 12:27:33,488 Epoch [19/100], Batch [130/298], Loss: 274.1415
+2025-08-28 12:27:40,767 Epoch [19/100], Batch [140/298], Loss: 225.2532
+2025-08-28 12:27:46,190 Epoch [19/100], Batch [150/298], Loss: 281.6923
+2025-08-28 12:27:51,667 Epoch [19/100], Batch [160/298], Loss: 241.9432
+2025-08-28 12:27:57,137 Epoch [19/100], Batch [170/298], Loss: 279.7525
+2025-08-28 12:28:02,615 Epoch [19/100], Batch [180/298], Loss: 274.4085
+2025-08-28 12:28:08,038 Epoch [19/100], Batch [190/298], Loss: 239.7150
+2025-08-28 12:28:13,508 Epoch [19/100], Batch [200/298], Loss: 245.4842
+2025-08-28 12:28:19,069 Epoch [19/100], Batch [210/298], Loss: 256.4579
+2025-08-28 12:28:24,487 Epoch [19/100], Batch [220/298], Loss: 288.5653
+2025-08-28 12:28:29,932 Epoch [19/100], Batch [230/298], Loss: 264.5397
+2025-08-28 12:28:35,377 Epoch [19/100], Batch [240/298], Loss: 220.5345
+2025-08-28 12:28:40,881 Epoch [19/100], Batch [250/298], Loss: 266.7966
+2025-08-28 12:28:46,351 Epoch [19/100], Batch [260/298], Loss: 242.3727
+2025-08-28 12:28:51,805 Epoch [19/100], Batch [270/298], Loss: 227.5702
+2025-08-28 12:28:57,334 Epoch [19/100], Batch [280/298], Loss: 272.7702
+2025-08-28 12:29:02,728 Epoch [19/100], Batch [290/298], Loss: 208.7051
+2025-08-28 12:29:06,848 Epoch [19/100] 完成, 用时: 186.83s
+2025-08-28 12:29:06,848 训练损失: 250.3209
+2025-08-28 12:29:06,848 任务 'longstay' 损失: 0.4760
+2025-08-28 12:29:06,848 开始验证...
+2025-08-28 12:29:06,848 开始评估MIMIC-IV任务...
+2025-08-28 12:29:38,153 
+平均性能指标:
+2025-08-28 12:29:38,153 avg_auroc = 0.8143
+2025-08-28 12:29:38,153 avg_auprc = 0.8001
+2025-08-28 12:29:38,153 avg_minpse = 0.7405
+2025-08-28 12:29:38,154 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:29:38,154 
+长期住院 (longstay):
+2025-08-28 12:29:38,154   AUROC: 0.8143
+2025-08-28 12:29:38,154   AUPRC: 0.8001
+2025-08-28 12:29:38,154   F1分数: 0.6638
+2025-08-28 12:29:38,154   准确率: 0.4968
+2025-08-28 12:29:38,154   精确率 (类别1): 0.4968
+2025-08-28 12:29:38,154   召回率 (类别1): 1.0000
+2025-08-28 12:29:38,154 =============================================================
+2025-08-28 12:29:38,154 验证指标: avg_auroc: 0.8143, avg_auprc: 0.8001, longstay_auroc: 0.8143, longstay_auprc: 0.8001
+2025-08-28 12:29:38,155 主要指标 'avg_auroc' 未提升: 6/10
+2025-08-28 12:29:44,141 Epoch [20/100], Batch [10/298], Loss: 229.2890
+2025-08-28 12:29:49,455 Epoch [20/100], Batch [20/298], Loss: 283.8933
+2025-08-28 12:29:55,025 Epoch [20/100], Batch [30/298], Loss: 221.9576
+2025-08-28 12:30:00,465 Epoch [20/100], Batch [40/298], Loss: 256.0834
+2025-08-28 12:30:05,970 Epoch [20/100], Batch [50/298], Loss: 240.1505
+2025-08-28 12:30:11,492 Epoch [20/100], Batch [60/298], Loss: 249.8264
+2025-08-28 12:30:16,933 Epoch [20/100], Batch [70/298], Loss: 236.2546
+2025-08-28 12:30:22,171 Epoch [20/100], Batch [80/298], Loss: 198.8960
+2025-08-28 12:30:27,647 Epoch [20/100], Batch [90/298], Loss: 206.5241
+2025-08-28 12:30:33,002 Epoch [20/100], Batch [100/298], Loss: 248.7534
+2025-08-28 12:30:38,563 Epoch [20/100], Batch [110/298], Loss: 238.8988
+2025-08-28 12:30:43,972 Epoch [20/100], Batch [120/298], Loss: 275.4763
+2025-08-28 12:30:49,597 Epoch [20/100], Batch [130/298], Loss: 249.9487
+2025-08-28 12:30:54,905 Epoch [20/100], Batch [140/298], Loss: 284.5161
+2025-08-28 12:31:00,277 Epoch [20/100], Batch [150/298], Loss: 260.3335
+2025-08-28 12:31:05,701 Epoch [20/100], Batch [160/298], Loss: 267.6608
+2025-08-28 12:31:11,380 Epoch [20/100], Batch [170/298], Loss: 235.4390
+2025-08-28 12:31:16,727 Epoch [20/100], Batch [180/298], Loss: 244.6146
+2025-08-28 12:31:22,188 Epoch [20/100], Batch [190/298], Loss: 226.0396
+2025-08-28 12:31:27,669 Epoch [20/100], Batch [200/298], Loss: 265.6158
+2025-08-28 12:31:33,052 Epoch [20/100], Batch [210/298], Loss: 229.1443
+2025-08-28 12:31:38,361 Epoch [20/100], Batch [220/298], Loss: 263.9225
+2025-08-28 12:31:43,840 Epoch [20/100], Batch [230/298], Loss: 240.6539
+2025-08-28 12:31:49,343 Epoch [20/100], Batch [240/298], Loss: 270.2653
+2025-08-28 12:31:54,865 Epoch [20/100], Batch [250/298], Loss: 235.5149
+2025-08-28 12:32:00,354 Epoch [20/100], Batch [260/298], Loss: 249.3908
+2025-08-28 12:32:05,832 Epoch [20/100], Batch [270/298], Loss: 239.5911
+2025-08-28 12:32:11,225 Epoch [20/100], Batch [280/298], Loss: 294.2826
+2025-08-28 12:32:16,769 Epoch [20/100], Batch [290/298], Loss: 253.6279
+2025-08-28 12:32:20,873 Epoch [20/100] 完成, 用时: 162.72s
+2025-08-28 12:32:20,873 训练损失: 250.0192
+2025-08-28 12:32:20,873 任务 'longstay' 损失: 0.4750
+2025-08-28 12:32:20,873 开始验证...
+2025-08-28 12:32:20,873 开始评估MIMIC-IV任务...
+2025-08-28 12:32:52,238 
+平均性能指标:
+2025-08-28 12:32:52,238 avg_auroc = 0.8118
+2025-08-28 12:32:52,238 avg_auprc = 0.7957
+2025-08-28 12:32:52,239 avg_minpse = 0.7395
+2025-08-28 12:32:52,239 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:32:52,239 
+长期住院 (longstay):
+2025-08-28 12:32:52,239   AUROC: 0.8118
+2025-08-28 12:32:52,239   AUPRC: 0.7957
+2025-08-28 12:32:52,239   F1分数: 0.6638
+2025-08-28 12:32:52,240   准确率: 0.4968
+2025-08-28 12:32:52,240   精确率 (类别1): 0.4968
+2025-08-28 12:32:52,240   召回率 (类别1): 1.0000
+2025-08-28 12:32:52,240 =============================================================
+2025-08-28 12:32:52,240 验证指标: avg_auroc: 0.8118, avg_auprc: 0.7957, longstay_auroc: 0.8118, longstay_auprc: 0.7957
+2025-08-28 12:32:52,240 主要指标 'avg_auroc' 未提升: 7/10
+2025-08-28 12:32:58,210 Epoch [21/100], Batch [10/298], Loss: 268.5467
+2025-08-28 12:33:03,590 Epoch [21/100], Batch [20/298], Loss: 242.8824
+2025-08-28 12:33:08,961 Epoch [21/100], Batch [30/298], Loss: 293.9260
+2025-08-28 12:33:14,388 Epoch [21/100], Batch [40/298], Loss: 240.0020
+2025-08-28 12:33:19,813 Epoch [21/100], Batch [50/298], Loss: 297.5004
+2025-08-28 12:33:25,228 Epoch [21/100], Batch [60/298], Loss: 268.6489
+2025-08-28 12:33:30,864 Epoch [21/100], Batch [70/298], Loss: 183.4231
+2025-08-28 12:33:37,056 Epoch [21/100], Batch [80/298], Loss: 257.8936
+2025-08-28 12:33:42,622 Epoch [21/100], Batch [90/298], Loss: 285.6743
+2025-08-28 12:33:48,121 Epoch [21/100], Batch [100/298], Loss: 236.0638
+2025-08-28 12:33:53,579 Epoch [21/100], Batch [110/298], Loss: 271.9258
+2025-08-28 12:33:59,025 Epoch [21/100], Batch [120/298], Loss: 245.0947
+2025-08-28 12:34:04,436 Epoch [21/100], Batch [130/298], Loss: 279.3245
+2025-08-28 12:34:09,904 Epoch [21/100], Batch [140/298], Loss: 248.3276
+2025-08-28 12:34:15,365 Epoch [21/100], Batch [150/298], Loss: 274.7439
+2025-08-28 12:34:20,827 Epoch [21/100], Batch [160/298], Loss: 240.8509
+2025-08-28 12:34:26,244 Epoch [21/100], Batch [170/298], Loss: 268.0484
+2025-08-28 12:34:31,737 Epoch [21/100], Batch [180/298], Loss: 210.9670
+2025-08-28 12:34:37,137 Epoch [21/100], Batch [190/298], Loss: 260.8080
+2025-08-28 12:34:42,631 Epoch [21/100], Batch [200/298], Loss: 242.3147
+2025-08-28 12:34:48,044 Epoch [21/100], Batch [210/298], Loss: 269.9890
+2025-08-28 12:34:53,566 Epoch [21/100], Batch [220/298], Loss: 248.6461
+2025-08-28 12:34:59,110 Epoch [21/100], Batch [230/298], Loss: 272.0798
+2025-08-28 12:35:04,536 Epoch [21/100], Batch [240/298], Loss: 269.5974
+2025-08-28 12:35:09,970 Epoch [21/100], Batch [250/298], Loss: 290.4020
+2025-08-28 12:35:15,452 Epoch [21/100], Batch [260/298], Loss: 217.8153
+2025-08-28 12:35:20,802 Epoch [21/100], Batch [270/298], Loss: 260.2151
+2025-08-28 12:35:26,253 Epoch [21/100], Batch [280/298], Loss: 280.6168
+2025-08-28 12:35:31,629 Epoch [21/100], Batch [290/298], Loss: 267.1942
+2025-08-28 12:35:35,677 Epoch [21/100] 完成, 用时: 163.44s
+2025-08-28 12:35:35,678 训练损失: 250.1909
+2025-08-28 12:35:35,678 任务 'longstay' 损失: 0.4928
+2025-08-28 12:35:35,678 开始验证...
+2025-08-28 12:35:35,678 开始评估MIMIC-IV任务...
+2025-08-28 12:36:07,057 
+平均性能指标:
+2025-08-28 12:36:07,057 avg_auroc = 0.8086
+2025-08-28 12:36:07,057 avg_auprc = 0.7949
+2025-08-28 12:36:07,057 avg_minpse = 0.7337
+2025-08-28 12:36:07,058 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:36:07,058 
+长期住院 (longstay):
+2025-08-28 12:36:07,058   AUROC: 0.8086
+2025-08-28 12:36:07,058   AUPRC: 0.7949
+2025-08-28 12:36:07,058   F1分数: 0.6638
+2025-08-28 12:36:07,058   准确率: 0.4968
+2025-08-28 12:36:07,058   精确率 (类别1): 0.4968
+2025-08-28 12:36:07,058   召回率 (类别1): 1.0000
+2025-08-28 12:36:07,058 =============================================================
+2025-08-28 12:36:07,058 验证指标: avg_auroc: 0.8086, avg_auprc: 0.7949, longstay_auroc: 0.8086, longstay_auprc: 0.7949
+2025-08-28 12:36:07,058 主要指标 'avg_auroc' 未提升: 8/10
+2025-08-28 12:36:13,321 Epoch [22/100], Batch [10/298], Loss: 227.1011
+2025-08-28 12:36:18,865 Epoch [22/100], Batch [20/298], Loss: 230.9183
+2025-08-28 12:36:24,632 Epoch [22/100], Batch [30/298], Loss: 248.3739
+2025-08-28 12:36:30,037 Epoch [22/100], Batch [40/298], Loss: 224.2126
+2025-08-28 12:36:35,506 Epoch [22/100], Batch [50/298], Loss: 242.3433
+2025-08-28 12:36:41,085 Epoch [22/100], Batch [60/298], Loss: 252.9757
+2025-08-28 12:36:46,490 Epoch [22/100], Batch [70/298], Loss: 255.1149
+2025-08-28 12:36:51,891 Epoch [22/100], Batch [80/298], Loss: 256.6588
+2025-08-28 12:36:57,398 Epoch [22/100], Batch [90/298], Loss: 257.1954
+2025-08-28 12:37:02,761 Epoch [22/100], Batch [100/298], Loss: 239.2355
+2025-08-28 12:37:08,271 Epoch [22/100], Batch [110/298], Loss: 281.0141
+2025-08-28 12:37:13,728 Epoch [22/100], Batch [120/298], Loss: 231.4689
+2025-08-28 12:37:19,234 Epoch [22/100], Batch [130/298], Loss: 274.4574
+2025-08-28 12:37:24,612 Epoch [22/100], Batch [140/298], Loss: 241.3681
+2025-08-28 12:37:30,194 Epoch [22/100], Batch [150/298], Loss: 265.6031
+2025-08-28 12:37:35,750 Epoch [22/100], Batch [160/298], Loss: 269.5219
+2025-08-28 12:37:41,224 Epoch [22/100], Batch [170/298], Loss: 208.0707
+2025-08-28 12:37:46,606 Epoch [22/100], Batch [180/298], Loss: 251.2271
+2025-08-28 12:37:52,218 Epoch [22/100], Batch [190/298], Loss: 223.1402
+2025-08-28 12:37:57,859 Epoch [22/100], Batch [200/298], Loss: 195.3720
+2025-08-28 12:38:03,499 Epoch [22/100], Batch [210/298], Loss: 261.8344
+2025-08-28 12:38:08,979 Epoch [22/100], Batch [220/298], Loss: 256.1964
+2025-08-28 12:38:14,536 Epoch [22/100], Batch [230/298], Loss: 246.5491
+2025-08-28 12:38:20,014 Epoch [22/100], Batch [240/298], Loss: 275.6339
+2025-08-28 12:38:25,393 Epoch [22/100], Batch [250/298], Loss: 260.8550
+2025-08-28 12:38:30,881 Epoch [22/100], Batch [260/298], Loss: 220.3170
+2025-08-28 12:38:36,280 Epoch [22/100], Batch [270/298], Loss: 270.4030
+2025-08-28 12:38:41,639 Epoch [22/100], Batch [280/298], Loss: 294.9209
+2025-08-28 12:38:47,212 Epoch [22/100], Batch [290/298], Loss: 282.8861
+2025-08-28 12:38:51,267 Epoch [22/100] 完成, 用时: 164.21s
+2025-08-28 12:38:51,268 训练损失: 250.3757
+2025-08-28 12:38:51,268 任务 'longstay' 损失: 0.4911
+2025-08-28 12:38:51,268 开始验证...
+2025-08-28 12:38:51,268 开始评估MIMIC-IV任务...
+2025-08-28 12:39:22,569 
+平均性能指标:
+2025-08-28 12:39:22,570 avg_auroc = 0.8111
+2025-08-28 12:39:22,570 avg_auprc = 0.7986
+2025-08-28 12:39:22,570 avg_minpse = 0.7332
+2025-08-28 12:39:22,570 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:39:22,570 
+长期住院 (longstay):
+2025-08-28 12:39:22,571   AUROC: 0.8111
+2025-08-28 12:39:22,571   AUPRC: 0.7986
+2025-08-28 12:39:22,571   F1分数: 0.6638
+2025-08-28 12:39:22,571   准确率: 0.4968
+2025-08-28 12:39:22,571   精确率 (类别1): 0.4968
+2025-08-28 12:39:22,571   召回率 (类别1): 1.0000
+2025-08-28 12:39:22,571 =============================================================
+2025-08-28 12:39:22,571 验证指标: avg_auroc: 0.8111, avg_auprc: 0.7986, longstay_auroc: 0.8111, longstay_auprc: 0.7986
+2025-08-28 12:39:22,571 主要指标 'avg_auroc' 未提升: 9/10
+2025-08-28 12:39:28,722 Epoch [23/100], Batch [10/298], Loss: 205.7285
+2025-08-28 12:39:34,090 Epoch [23/100], Batch [20/298], Loss: 249.7295
+2025-08-28 12:39:39,516 Epoch [23/100], Batch [30/298], Loss: 254.7880
+2025-08-28 12:39:44,842 Epoch [23/100], Batch [40/298], Loss: 220.4283
+2025-08-28 12:39:50,354 Epoch [23/100], Batch [50/298], Loss: 271.8535
+2025-08-28 12:39:55,768 Epoch [23/100], Batch [60/298], Loss: 249.7281
+2025-08-28 12:40:01,232 Epoch [23/100], Batch [70/298], Loss: 239.3605
+2025-08-28 12:40:06,719 Epoch [23/100], Batch [80/298], Loss: 206.5186
+2025-08-28 12:40:12,172 Epoch [23/100], Batch [90/298], Loss: 206.7820
+2025-08-28 12:40:17,468 Epoch [23/100], Batch [100/298], Loss: 259.1174
+2025-08-28 12:40:22,821 Epoch [23/100], Batch [110/298], Loss: 210.0617
+2025-08-28 12:40:28,296 Epoch [23/100], Batch [120/298], Loss: 274.0996
+2025-08-28 12:40:33,793 Epoch [23/100], Batch [130/298], Loss: 253.2859
+2025-08-28 12:40:39,129 Epoch [23/100], Batch [140/298], Loss: 224.5884
+2025-08-28 12:40:44,656 Epoch [23/100], Batch [150/298], Loss: 234.0744
+2025-08-28 12:40:50,061 Epoch [23/100], Batch [160/298], Loss: 269.5156
+2025-08-28 12:40:55,579 Epoch [23/100], Batch [170/298], Loss: 272.1428
+2025-08-28 12:41:01,031 Epoch [23/100], Batch [180/298], Loss: 209.5379
+2025-08-28 12:41:06,522 Epoch [23/100], Batch [190/298], Loss: 258.5992
+2025-08-28 12:41:12,080 Epoch [23/100], Batch [200/298], Loss: 229.2831
+2025-08-28 12:41:17,589 Epoch [23/100], Batch [210/298], Loss: 254.7112
+2025-08-28 12:41:23,149 Epoch [23/100], Batch [220/298], Loss: 215.6973
+2025-08-28 12:41:28,584 Epoch [23/100], Batch [230/298], Loss: 266.3026
+2025-08-28 12:41:33,986 Epoch [23/100], Batch [240/298], Loss: 294.8764
+2025-08-28 12:41:39,430 Epoch [23/100], Batch [250/298], Loss: 251.7811
+2025-08-28 12:41:45,507 Epoch [23/100], Batch [260/298], Loss: 247.5287
+2025-08-28 12:41:50,935 Epoch [23/100], Batch [270/298], Loss: 237.2285
+2025-08-28 12:41:56,323 Epoch [23/100], Batch [280/298], Loss: 250.8541
+2025-08-28 12:42:01,752 Epoch [23/100], Batch [290/298], Loss: 218.4816
+2025-08-28 12:42:05,828 Epoch [23/100] 完成, 用时: 163.26s
+2025-08-28 12:42:05,829 训练损失: 250.2691
+2025-08-28 12:42:05,829 任务 'longstay' 损失: 0.4861
+2025-08-28 12:42:05,829 开始验证...
+2025-08-28 12:42:05,829 开始评估MIMIC-IV任务...
+2025-08-28 12:42:37,070 
+平均性能指标:
+2025-08-28 12:42:37,070 avg_auroc = 0.8099
+2025-08-28 12:42:37,070 avg_auprc = 0.7928
+2025-08-28 12:42:37,070 avg_minpse = 0.7315
+2025-08-28 12:42:37,071 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:42:37,071 
+长期住院 (longstay):
+2025-08-28 12:42:37,071   AUROC: 0.8099
+2025-08-28 12:42:37,071   AUPRC: 0.7928
+2025-08-28 12:42:37,071   F1分数: 0.6638
+2025-08-28 12:42:37,071   准确率: 0.4968
+2025-08-28 12:42:37,071   精确率 (类别1): 0.4968
+2025-08-28 12:42:37,071   召回率 (类别1): 1.0000
+2025-08-28 12:42:37,071 =============================================================
+2025-08-28 12:42:37,071 验证指标: avg_auroc: 0.8099, avg_auprc: 0.7928, longstay_auroc: 0.8099, longstay_auprc: 0.7928
+2025-08-28 12:42:37,071 主要指标 'avg_auroc' 未提升: 10/10
+2025-08-28 12:42:37,071 早停触发! 最佳 avg_auroc: 0.8185
+2025-08-28 12:42:37,071 训练完成! 最佳指标:
+2025-08-28 12:42:37,071   avg_auroc: 0.8185
+2025-08-28 12:42:37,071   avg_auprc: 0.8089
+2025-08-28 12:42:37,071   longstay_auroc: 0.8185
+2025-08-28 12:42:37,071   longstay_auprc: 0.8089
+2025-08-28 12:42:37,073 训练结束! 已保存的最佳模型:
+2025-08-28 12:42:37,073   指标 'avg_auroc': ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt
+2025-08-28 12:42:37,073   指标 'avg_auprc': ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt
+2025-08-28 12:42:37,073   指标 'longstay_auroc': ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auroc.pt
+2025-08-28 12:42:37,073   指标 'longstay_auprc': ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_longstay_auprc.pt
+2025-08-28 12:42:37,073 找到 2 个模型进行测试
+2025-08-28 12:42:37,073 
+测试指标 'avg_auroc' 的最佳模型
+2025-08-28 12:42:37,363 加载模型: ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auroc.pt, 来自 epoch 13
+2025-08-28 12:42:37,363 使用传入的模型进行测试，不重新加载权重
+2025-08-28 12:42:37,363 开始测试传入模型...
+2025-08-28 12:42:37,363 开始评估MIMIC-IV任务...
+2025-08-28 12:43:09,979 ========================================开始 longstay 的 Bootstrap 测试!========================================
+2025-08-28 12:43:25,382 auroc 0.8163(0.0045)
+2025-08-28 12:43:25,382 auprc 0.8046(0.0069)
+2025-08-28 12:43:25,382 minpse 0.7397(0.0057)
+2025-08-28 12:43:25,382 acc 0.5023(0.0057)
+2025-08-28 12:43:25,382 prec0 0.0000(0.0000)
+2025-08-28 12:43:25,383 prec1 0.5023(0.0057)
+2025-08-28 12:43:25,383 rec0 0.0000(0.0000)
+2025-08-28 12:43:25,383 rec1 1.0000(0.0000)
+2025-08-28 12:43:25,383 f1_score 0.6687(0.0050)
+2025-08-28 12:43:25,383 
+平均性能指标:
+2025-08-28 12:43:25,383 avg_auroc = 0.8164
+2025-08-28 12:43:25,383 avg_auprc = 0.8047
+2025-08-28 12:43:25,383 avg_minpse = 0.7401
+2025-08-28 12:43:25,384 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:43:25,384 
+长期住院 (longstay):
+2025-08-28 12:43:25,384   AUROC: 0.8164
+2025-08-28 12:43:25,384   AUPRC: 0.8047
+2025-08-28 12:43:25,384   F1分数: 0.6687
+2025-08-28 12:43:25,384   准确率: 0.5023
+2025-08-28 12:43:25,384   精确率 (类别1): 0.5023
+2025-08-28 12:43:25,384   召回率 (类别1): 1.0000
+2025-08-28 12:43:25,384 
+  Bootstrap统计 (均值±标准差):
+2025-08-28 12:43:25,384   auroc: 0.8163±0.0045
+2025-08-28 12:43:25,384   auprc: 0.8046±0.0069
+2025-08-28 12:43:25,384   minpse: 0.7397±0.0057
+2025-08-28 12:43:25,384   acc: 0.5023±0.0057
+2025-08-28 12:43:25,384   prec0: 0.0000±0.0000
+2025-08-28 12:43:25,384   prec1: 0.5023±0.0057
+2025-08-28 12:43:25,384   rec0: 0.0000±0.0000
+2025-08-28 12:43:25,384   rec1: 1.0000±0.0000
+2025-08-28 12:43:25,384   f1_score: 0.6687±0.0050
+2025-08-28 12:43:25,384 =============================================================
+2025-08-28 12:43:25,384 
+========== 指标 'avg_auroc' 的测试结果 ==========
+2025-08-28 12:43:25,384 
+任务 'longstay' 的测试结果:
+2025-08-28 12:43:25,384   acc: 0.5023
+2025-08-28 12:43:25,384   prec0: 0.0000
+2025-08-28 12:43:25,384   prec1: 0.5023
+2025-08-28 12:43:25,384   rec0: 0.0000
+2025-08-28 12:43:25,384   rec1: 1.0000
+2025-08-28 12:43:25,384   auroc: 0.8164
+2025-08-28 12:43:25,385   auprc: 0.8047
+2025-08-28 12:43:25,385   minpse: 0.7401
+2025-08-28 12:43:25,385   f1_score: 0.6687
+2025-08-28 12:43:25,385 
+平均指标:
+2025-08-28 12:43:25,385   avg_auroc: 0.8164
+2025-08-28 12:43:25,385   avg_auprc: 0.8047
+2025-08-28 12:43:25,385   avg_minpse: 0.7401
+2025-08-28 12:43:25,385 =================================================
+
+2025-08-28 12:43:25,385 
+测试指标 'avg_auprc' 的最佳模型
+2025-08-28 12:43:25,772 加载模型: ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01/models/best_model_avg_auprc.pt, 来自 epoch 9
+2025-08-28 12:43:25,772 使用传入的模型进行测试，不重新加载权重
+2025-08-28 12:43:25,772 开始测试传入模型...
+2025-08-28 12:43:25,772 开始评估MIMIC-IV任务...
+2025-08-28 12:43:58,558 ========================================开始 longstay 的 Bootstrap 测试!========================================
+2025-08-28 12:44:13,991 auroc 0.8134(0.0046)
+2025-08-28 12:44:13,991 auprc 0.8023(0.0069)
+2025-08-28 12:44:13,991 minpse 0.7373(0.0060)
+2025-08-28 12:44:13,992 acc 0.5023(0.0057)
+2025-08-28 12:44:13,992 prec0 0.0000(0.0000)
+2025-08-28 12:44:13,992 prec1 0.5023(0.0057)
+2025-08-28 12:44:13,992 rec0 0.0000(0.0000)
+2025-08-28 12:44:13,992 rec1 1.0000(0.0000)
+2025-08-28 12:44:13,992 f1_score 0.6687(0.0050)
+2025-08-28 12:44:13,992 
+平均性能指标:
+2025-08-28 12:44:13,992 avg_auroc = 0.8135
+2025-08-28 12:44:13,992 avg_auprc = 0.8025
+2025-08-28 12:44:13,993 avg_minpse = 0.7374
+2025-08-28 12:44:13,993 
+===================== MIMIC-IV任务评估 =====================
+2025-08-28 12:44:13,993 
+长期住院 (longstay):
+2025-08-28 12:44:13,993   AUROC: 0.8135
+2025-08-28 12:44:13,993   AUPRC: 0.8025
+2025-08-28 12:44:13,994   F1分数: 0.6687
+2025-08-28 12:44:13,994   准确率: 0.5023
+2025-08-28 12:44:13,994   精确率 (类别1): 0.5023
+2025-08-28 12:44:13,994   召回率 (类别1): 1.0000
+2025-08-28 12:44:13,994 
+  Bootstrap统计 (均值±标准差):
+2025-08-28 12:44:13,994   auroc: 0.8134±0.0046
+2025-08-28 12:44:13,994   auprc: 0.8023±0.0069
+2025-08-28 12:44:13,994   minpse: 0.7373±0.0060
+2025-08-28 12:44:13,994   acc: 0.5023±0.0057
+2025-08-28 12:44:13,994   prec0: 0.0000±0.0000
+2025-08-28 12:44:13,994   prec1: 0.5023±0.0057
+2025-08-28 12:44:13,994   rec0: 0.0000±0.0000
+2025-08-28 12:44:13,994   rec1: 1.0000±0.0000
+2025-08-28 12:44:13,994   f1_score: 0.6687±0.0050
+2025-08-28 12:44:13,994 =============================================================
+2025-08-28 12:44:13,994 
+========== 指标 'avg_auprc' 的测试结果 ==========
+2025-08-28 12:44:13,994 
+任务 'longstay' 的测试结果:
+2025-08-28 12:44:13,994   acc: 0.5023
+2025-08-28 12:44:13,994   prec0: 0.0000
+2025-08-28 12:44:13,994   prec1: 0.5023
+2025-08-28 12:44:13,994   rec0: 0.0000
+2025-08-28 12:44:13,994   rec1: 1.0000
+2025-08-28 12:44:13,994   auroc: 0.8135
+2025-08-28 12:44:13,994   auprc: 0.8025
+2025-08-28 12:44:13,994   minpse: 0.7374
+2025-08-28 12:44:13,994   f1_score: 0.6687
+2025-08-28 12:44:13,994 
+平均指标:
+2025-08-28 12:44:13,994   avg_auroc: 0.8135
+2025-08-28 12:44:13,994   avg_auprc: 0.8025
+2025-08-28 12:44:13,994   avg_minpse: 0.7374
+2025-08-28 12:44:13,994 =================================================
+
+2025-08-28 12:44:13,994 
+
+================ 所有测试结果总结 ================
+2025-08-28 12:44:13,994 
+各任务在不同模型下的最佳表现:
+2025-08-28 12:44:13,994 
+任务 'longstay':
+2025-08-28 12:44:13,994   最佳 auroc: 0.8164 (模型: avg_auroc)
+2025-08-28 12:44:13,994   最佳 auprc: 0.8047 (模型: avg_auroc)
+2025-08-28 12:44:13,994   最佳 minpse: 0.7401 (模型: avg_auroc)
+2025-08-28 12:44:13,994 
+平均指标在不同模型下的最佳表现:
+2025-08-28 12:44:13,995   最佳 avg_auroc: 0.8164 (模型: avg_auroc)
+2025-08-28 12:44:13,995   最佳 avg_auprc: 0.8047 (模型: avg_auroc)
+2025-08-28 12:44:13,995   最佳 avg_minpse: 0.7401 (模型: avg_auroc)
+2025-08-28 12:44:13,995 
+==================================================
+2025-08-28 12:44:13,995 将测试结果导出到Excel...
+2025-08-28 12:44:14,056 测试结果已导出到: export/test_results_summary_drfuse.xlsx
+2025-08-28 12:44:14,056 测试结果已成功导出到: export/test_results_summary_drfuse.xlsx
+2025-08-28 12:44:14,056 实验完成! 结果保存在: ./export/MultimodalMIMIC4Dataset_DrFuse_DrFuseModel_20250828_105922_lr1e4_decay1e6_cos_lambda_attn_lambda_disentangle_shared001_aux001_lambda_disentangle01
